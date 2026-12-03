@@ -544,6 +544,57 @@
     </div>
 </div>
 
+<!-- Edit Video Modal (Admin) -->
+<div id="editVideoModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 720px;">
+        <button class="modal-close" onclick="closeEditVideoModal()"><i class="fa-solid fa-xmark"></i></button>
+        <h2 class="modal-title" style="margin-bottom:18px;">تعديل بيانات الموضوع والفيديوهات</h2>
+        <div class="se-grid">
+            <div>
+                <label class="field-label">عنوان الموضوع (عربي) *</label>
+                <input type="text" id="evTitle" class="form-control" placeholder="عنوان الموضوع بالعربية">
+            </div>
+            <div>
+                <label class="field-label">Topic Title (English)</label>
+                <input type="text" id="evTitleEn" class="form-control" dir="ltr" placeholder="Topic Title in English">
+            </div>
+        </div>
+        <div class="se-grid">
+            <div>
+                <label class="field-label">تفاصيل الموضوع (عربي)</label>
+                <textarea id="evDescAr" class="form-control" placeholder="تفاصيل وشرح الموضوع بالعربية..."></textarea>
+            </div>
+            <div>
+                <label class="field-label">Topic Details (English)</label>
+                <textarea id="evDescEn" class="form-control" dir="ltr" placeholder="Topic details in English..."></textarea>
+            </div>
+        </div>
+        <div class="se-grid">
+            <div>
+                <label class="field-label">رابط الفيديو العربي (1)</label>
+                <input type="text" id="evArVid1" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
+            </div>
+            <div>
+                <label class="field-label">رابط الفيديو العربي (2) - اختياري</label>
+                <input type="text" id="evArVid2" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
+            </div>
+        </div>
+        <div class="se-grid">
+            <div>
+                <label class="field-label">رابط الفيديو الإنجليزي (1)</label>
+                <input type="text" id="evEnVid1" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
+            </div>
+            <div>
+                <label class="field-label">رابط الفيديو الإنجليزي (2) - اختياري</label>
+                <input type="text" id="evEnVid2" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
+            </div>
+        </div>
+        <button class="btn btn-success btn-block btn-lg" id="saveEditVideoBtn" style="margin-top: 18px;" onclick="saveEditedVideo()">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ تعديلات الفيديو
+        </button>
+    </div>
+</div>
+
 <!-- Employee View -->
 <div id="employeeView" class="dashboard hidden">
     <aside class="sidebar">
@@ -696,7 +747,7 @@
     <aside class="sidebar">
         <ul class="sidebar-menu">
             <li class="active" onclick="showAdminTab('stats')"><i class="fa-solid fa-chart-pie"></i> الإحصائيات</li>
-            <li onclick="showAdminTab('manageVideos')"><i class="fa-solid fa-photo-film"></i> إضافة وإدارة المواضيع</li>
+            <li onclick="showAdminTab('manageVideos')"><i class="fa-solid fa-photo-film"></i> إضافة وتعديل المواضيع</li>
             <li onclick="showAdminTab('surveys')"><i class="fa-solid fa-list-check"></i> إدارة الاستبيانات</li>
             <li id="adminEmpMenuTab" onclick="showAdminTab('employees')"><i class="fa-solid fa-users-gear"></i> الموظفون والصلاحيات</li>
         </ul>
@@ -755,9 +806,9 @@
         </div>
 
         <div id="adminTab-manageVideos" class="hidden">
-            <div class="page-head"><h2>إضافة موضوع تعليمي جديد</h2><p>أضف روابط الفيديوهات وتفاصيلها بالعربية والإنجليزية، وأنشئ استبياناً جديداً مستقلاً، وارفع قالب الشهادة الجاهز.</p></div>
+            <div class="page-head"><h2>إضافة وتعديل المواضيع التعليمية</h2><p>أضف روابط الفيديوهات وتفاصيلها بالعربية والإنجليزية، وأنشئ استبياناً جديداً مستقلاً، أو عدّل بيانات المواضيع الحالية.</p></div>
             <div class="glass-card panel">
-                <h3 style="color: var(--accent);">بيانات الموضوع التعليمي والفيديوهات</h3>
+                <h3 style="color: var(--accent);">إضافة موضوع تعليمي جديد</h3>
                 <div class="se-grid">
                     <input type="text" id="newVideoTitle" class="form-control" placeholder="عنوان الموضوع (عربي) *">
                     <input type="text" id="newVideoTitleEn" class="form-control" dir="ltr" placeholder="Topic Title (English) - Optional">
@@ -842,7 +893,7 @@
         </div>
 
         <div id="adminTab-employees" class="hidden">
-            <div class="page-head"><h2>الموظفون المسجلون وصلاحيات المدراء</h2><p>منح صلاحية "مدير" لبعض الموظفين لرؤية الإحصائيات وإضافة مواضيع تعليمية جديدة (دون صلاحية الحذف أو التفريغ).</p></div>
+            <div class="page-head"><h2>الموظفون المسجلون وصلاحيات المدراء</h2><p>منح صلاحية "مدير" لبعض الموظفين لرؤية الإحصائيات وإضافة وتعديل المواضيع التعليمية (دون صلاحية الحذف أو التفريغ).</p></div>
             <div class="glass-card panel super-admin-only" id="deleteAllEmpPanel">
                 <p class="muted" style="line-height: 1.8; margin-top: 0;">خاص بالمدير الأعلى: حذف جميع بيانات الموظفين المسجلين ليبدأ الجميع بتسجيل جديد.</p>
                 <button class="btn btn-danger btn-block btn-lg" onclick="deleteAllEmployees()" id="deleteAllEmpBtn"><i class="fa-solid fa-trash"></i> حذف جميع بيانات الموظفين</button>
@@ -896,7 +947,7 @@
                 <p id="seCertFileStatus" class="muted" style="font-size:13px; margin:6px 0;"></p>
                 <label style="font-weight:600;">أو رابط صورة قالب الشهادة</label>
                 <input type="text" id="seCertTemplate" class="form-control" dir="ltr" placeholder="certificate-template.png">
-                <p class="muted" style="font-size: 13px; margin-top:0;">يُكتب اسم الموظف وتاريخ الإصدار على القالب تلقائياً.</p>
+                <p class="muted" style="font-size: 13px; margin-top:0;">يُكتب اسم الموظف بالإنجليزية وتاريخ الإصدار على القالب تلقائياً.</p>
                 <button class="btn btn-danger super-admin-only" onclick="setEditorCert(false)"><i class="fa-solid fa-trash"></i> إزالة الشهادة</button>
             </div>
         </div>
@@ -1041,8 +1092,8 @@
           opts: ["لإنهاء البلاغ بسرعة", "لضمان دقة التصنيف ودعم التحليل", "للوم الموظفين", "لتجنّب التفاصيل"], correct: 1,
           exp: "الاختيار الصحيح يضمن دقة التصنيف ويدعم التحليل.", expEn: "The right choice ensures accurate classification and supports analysis." },
         { qEn: "Which information regarding people affected should be identified?", q: "ما المعلومات التي يجب تحديدها بخصوص الأشخاص المتأثرين؟",
-          optsEn: ["Person affected and person involved", "Department manager only", "Reporting staff only", "No information required"],
-          opts: ["الشخص المتأثر و الشخص المعني", "مدير القسم فقط", "الموظف المُبلّغ فقط", "لا يلزم أي معلومات"], correct: 0,
+          optsEn: ["Person affected and type of person involved", "Department manager only", "Reporting staff only", "No information required"],
+          opts: ["الشخص المتأثر ونوع الشخص المعني", "مدير القسم فقط", "الموظف المُبلّغ فقط", "لا يلزم أي معلومات"], correct: 0,
           exp: "يجب تحديد الشخص المتأثر ونوعه (مريض، موظف، زائر...).", expEn: "Identify the person affected and their type (patient, staff, visitor...)." },
         { qEn: "After entering details, what should the staff do?", q: "بعد إدخال التفاصيل، ماذا يجب أن يفعل الموظف؟",
           optsEn: ["Close without saving", "Delete the report", "Save as draft or submit appropriately", "Leave it incomplete"],
@@ -1287,7 +1338,7 @@
             $('adminRoleSub').textContent = "كامل الصلاحيات والتفريغ";
         } else {
             $('adminRoleTitle').textContent = currentEmployee ? currentEmployee.name : "مدير محتوى";
-            $('adminRoleSub').textContent = "إحصائيات وإضافة مواضيع";
+            $('adminRoleSub').textContent = "إحصائيات وإضافة وتعديل المواضيع";
         }
     }
 
@@ -1338,7 +1389,7 @@
         }
     };
 
-    window.loginEmployee = async function () {
+        window.loginEmployee = async function () {
         const empId = $('loginEmpId').value.trim();
         const phone = $('loginPhone').value.trim();
         $('loginError').style.display = 'none';
@@ -1880,7 +1931,6 @@
     }
     window.closeCongrats = function () { $('congratsModal').classList.add('hidden'); };
 
-    // فتح الشهادة مباشرة بالاسم المسجل للموظف دون أي مطالبة بإدخال الاسم
     window.goToCertificate = async function (videoId) {
         closeCongrats();
         if (!$('videoModal').classList.contains('hidden')) await closeVideoModal();
@@ -1947,6 +1997,7 @@
     // ================= Admin =================
     let adminVideos = [];
     let newTopicBuilder = { pre: [], post: [] };
+    let editingVideoId = null;
 
     function loadAdminDashboard() {
         renderNewTopicQuestions('pre');
@@ -2063,6 +2114,54 @@
         renderNewTopicQuestions(kind);
     };
 
+    window.openEditVideoModal = function (videoId) {
+        const vid = adminVideos.find(v => v.id === videoId);
+        if (!vid) return;
+        editingVideoId = videoId;
+        $('evTitle').value = vid.title || '';
+        $('evTitleEn').value = vid.titleEn || '';
+        $('evDescAr').value = vid.descAr || '';
+        $('evDescEn').value = vid.descEn || '';
+        $('evArVid1').value = vid.arVid1 || '';
+        $('evArVid2').value = vid.arVid2 || '';
+        $('evEnVid1').value = vid.enVid1 || '';
+        $('evEnVid2').value = vid.enVid2 || '';
+        $('editVideoModal').classList.remove('hidden');
+    };
+
+    window.closeEditVideoModal = function () {
+        $('editVideoModal').classList.add('hidden');
+        editingVideoId = null;
+    };
+
+    window.saveEditedVideo = async function () {
+        if (!editingVideoId) return;
+        const title = $('evTitle').value.trim();
+        if (!title) return alert("يرجى إدخال عنوان الموضوع بالعربية");
+        const btn = $('saveEditVideoBtn');
+        btn.disabled = true;
+        try {
+            await updateDoc(doc(db, "videos", editingVideoId), {
+                title,
+                titleEn: $('evTitleEn').value.trim(),
+                descAr: $('evDescAr').value.trim(),
+                descEn: $('evDescEn').value.trim(),
+                arVid1: $('evArVid1').value.trim(),
+                arVid2: $('evArVid2').value.trim(),
+                enVid1: $('evEnVid1').value.trim(),
+                enVid2: $('evEnVid2').value.trim()
+            });
+            toast("تم تحديث بيانات الفيديو بنجاح", "success");
+            closeEditVideoModal();
+            loadAdminVideos();
+        } catch (e) {
+            console.error(e);
+            alert("حدث خطأ أثناء تحديث بيانات الفيديو.");
+        } finally {
+            btn.disabled = false;
+        }
+    };
+
     async function loadAdminVideos() {
         await loadSurveyDefaults();
         const snapshot = await getDocs(collection(db, "videos"));
@@ -2071,7 +2170,8 @@
         const sBody = $('adminSurveysList');
         const isSuper = adminRole === 'super';
         const onOff = (on, label) => `<span class="tag ${on ? 'tag-on' : 'tag-off'}">${label}</span>`;
-        const editBtn = (id) => `<button class="btn btn-primary btn-sm" onclick="openSurveyEditor('${id}')"><i class="fa-solid fa-pen-to-square"></i> تعديل الاستبيان</button>`;
+        const editVidBtn = (id) => `<button class="btn btn-warning btn-sm" onclick="openEditVideoModal('${id}')"><i class="fa-solid fa-video"></i> تعديل الفيديو</button>`;
+        const editQuizBtn = (id) => `<button class="btn btn-primary btn-sm" onclick="openSurveyEditor('${id}')"><i class="fa-solid fa-pen-to-square"></i> تعديل الاستبيان</button>`;
         let rows = '', sRows = '';
         adminVideos.forEach(vid => {
             const pre = getVideoQuiz(vid, 'pre').length, post = getVideoQuiz(vid, 'post').length, cert = !!getVideoCert(vid), pass = getPassPercent(vid);
@@ -2081,7 +2181,7 @@
                     <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.arVid1 || 'لا يوجد')}</td>
                     <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.enVid1 || 'لا يوجد')}</td>
                     <td style="white-space:nowrap;">${onOff(pre, 'قبلي ' + pre)} ${onOff(post, 'بعدي ' + post)} <span class="tag">نجاح ${pass}%</span> ${onOff(cert, cert ? 'شهادة' : 'بدون شهادة')}</td>
-                    <td style="white-space:nowrap;">${editBtn(vid.id)} ${isSuper ? `<button class="btn btn-danger btn-sm" onclick="deleteVideo('${vid.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ''}</td>
+                    <td style="white-space:nowrap; display:flex; gap:6px; flex-wrap:wrap;">${editVidBtn(vid.id)} ${editQuizBtn(vid.id)} ${isSuper ? `<button class="btn btn-danger btn-sm" onclick="deleteVideo('${vid.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ''}</td>
                 </tr>`;
             sRows += `
                 <tr>
@@ -2090,7 +2190,7 @@
                     <td>${onOff(post, post ? post + ' سؤال' : 'غير مفعل')}</td>
                     <td><span class="tag">${pass}%</span></td>
                     <td>${cert ? onOff(true, 'مفعلة') : `<button class="btn btn-outline btn-sm" style="border-color:var(--amber);color:var(--amber);" onclick="openSurveyEditor('${vid.id}','cert')"><i class="fa-solid fa-plus"></i> إضافة شهادة</button>`}</td>
-                    <td>${editBtn(vid.id)}</td>
+                    <td>${editQuizBtn(vid.id)}</td>
                 </tr>`;
         });
         tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;">لا توجد مواضيع تعليمية</td></tr>';
@@ -2166,10 +2266,10 @@
             titleEn: "AMAN System - Core Videos",
             descAr: "شرح خطوات الإبلاغ عن الحوادث في نظام التبليغ الداخلي أمان.",
             descEn: "Step-by-step guide to incident reporting in the AMAN internal reporting system.",
-            arVid1: "https://drive.google.com/file/d/1OkiFQ8rgNC_8J64SOEQ5733QEBCtbHPg/preview",
-            arVid2: "https://drive.google.com/file/d/1adYogLpVMvaWTU0NbAGtCAQizFpjHMWp/preview",
-            enVid1: "https://drive.google.com/file/d/1em21GQoWian8DG36qyta-sHnNovzU-_A/preview",
-            enVid2: "https://drive.google.com/file/d/1KG-7wqnkOkGJPjcIlMORUIydzHj2mWYH/preview",
+            arVid1: "https://drive.google.com/file/d/1adYogLpVMvaWTU0NbAGtCAQizFpjHMWp/preview",
+            arVid2: "https://drive.google.com/file/d/1OkiFQ8rgNC_8J64SOEQ5733QEBCtbHPg/preview",
+            enVid1: "https://drive.google.com/file/d/1KG-7wqnkOkGJPjcIlMORUIydzHj2mWYH/preview",
+            enVid2: "https://drive.google.com/file/d/1em21GQoWian8DG36qyta-sHnNovzU-_A/preview",
             preQuiz: clone(PRE_DEFAULT),
             postQuiz: clone(POST_DEFAULT),
             passPercent: PASS_DEFAULT,
@@ -2458,7 +2558,7 @@
 
                 if (isSuper) {
                     const td = document.createElement('td');
-                    td.style.whiteSpace = 'nowrap';
+                    td.style.whiteSpace: 'nowrap';
 
                     const roleBtn = document.createElement('button');
                     roleBtn.className = e.isAdmin ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm';
@@ -2485,7 +2585,7 @@
     async function toggleEmployeeAdminRole(id, name, makeAdmin) {
         if (adminRole !== 'super') return;
         const msg = makeAdmin
-            ? `منح الموظف (${name}) صلاحية مدير لرؤية الإحصائيات وإضافة مواضيع تعليمية جديدة؟`
+            ? `منح الموظف (${name}) صلاحية مدير لرؤية الإحصائيات وإضافة وتعديل مواضيع تعليمية جديدة؟`
             : `سحب صلاحية المدير من (${name})؟`;
         if (!confirm(msg)) return;
         try {
@@ -2530,3 +2630,16 @@
 </script>
 </body>
 </html>
+'), 'info');
+                showRegisterModal();
+                $('regEmpId').value = empId;
+                $('regPhone').value = phone;
+            } else { $('loginError').style.display = 'block'; }
+        } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
+    };
+
+    ;(async function restoreEmployeeSession() {
+        const savedId = localStorage.getItem(SESSION_KEY);
+        if (!savedId) return;
+        try {
+            const emp
