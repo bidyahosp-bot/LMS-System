@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS System | منصة التعليم المستمر</title>
+    <script>
+        (function () {
+            var d = document.documentElement;
+            var th = localStorage.getItem('lmsTheme');
+            if (!th) th = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            d.setAttribute('data-theme', th);
+            if (localStorage.getItem('lmsLang') === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
+        })();
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" referrerpolicy="no-referrer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============ Design tokens ============ */
+        :root {
+            --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+            --font-body: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
+            --radius: 20px;
+            --radius-sm: 12px;
+            --ease: cubic-bezier(.2, .8, .2, 1);
+        }
+        html[data-theme="dark"] {
+            --bg: #081214;
+            --surface: rgba(15, 31, 34, 0.82);
+            --surface-solid: #0f2124;
+            --raised: #14292d;
+            --ink: #e5efed;
+            --muted: #8ba5a1;
+            --line: rgba(150, 205, 195, 0.13);
+            --line-strong: rgba(150, 205, 195, 0.24);
+            --accent: #35b8a8;
+            --accent-strong: #62d4c4;
+            --accent-soft: rgba(53, 184, 168, 0.14);
+            --on-accent: #04211d;
+            --amber: #f0a648;
+            --amber-soft: rgba(240, 166, 72, 0.14);
+            --success: #42cf93;
+            --success-soft: rgba(66, 207, 147, 0.14);
+            --danger: #ef7070;
+            --danger-soft: rgba(239, 112, 112, 0.14);
+            --grid: rgba(120, 200, 190, 0.045);
+            --input-bg: rgba(4, 13, 15, 0.55);
+            --shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.75);
+            --overlay: rgba(3, 9, 10, 0.72);
+            color-scheme: dark;
+        }
+        html[data-theme="light"] {
+            --bg: #f2efe7;
+            --surface: rgba(255, 255, 255, 0.88);
+            --surface-solid: #ffffff;
+            --raised: #f8f6f0;
+            --ink: #12292b;
+            --muted: #5a706e;
+            --line: rgba(18, 41, 43, 0.11);
+            --line-strong: rgba(18, 41, 43, 0.22);
+            --accent: #0d8577;
+            --accent-strong: #0a6b60;
+            --accent-soft: rgba(13, 133, 119, 0.1);
+            --on-accent: #ffffff;
+            --amber: #b66a10;
+            --amber-soft: rgba(182, 106, 16, 0.1);
+            --success: #13865a;
+            --success-soft: rgba(19, 134, 90, 0.1);
+            --danger: #c23c3c;
+            --danger-soft: rgba(194, 60, 60, 0.09);
+            --grid: rgba(13, 133, 119, 0.07);
+            --input-bg: #fbfaf6;
+            --shadow: 0 22px 50px -30px rgba(18, 41, 43, 0.4);
+            --overlay: rgba(18, 41, 43, 0.45);
+            color-scheme: light;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; min-height: 100vh;
+            font-family: var(--font-body);
+            color: var(--ink);
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(1100px 560px at 100% -10%, var(--accent-soft), transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, var(--amber-soft), transparent 60%),
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: auto, auto, 28px 28px, 28px 28px;
+            background-attachment: fixed;
+            transition: background-color .4s var(--ease), color .4s var(--ease);
+            display: flex; flex-direction: column;
+        }
+        body.no-scroll { overflow: hidden; }
+        h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
+        button, input, select, textarea { font-family: inherit; }
+        .hidden { display: none !important; }
+        .muted { color: var(--muted); }
+        .eyebrow { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+        .txt-success { color: var(--success); }
+        .txt-danger { color: var(--danger); }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ============ Buttons ============ */
+        .btn { padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, border-color .2s, color .2s; color: var(--ink); background: var(--raised); line-height: 1.3; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(1px) scale(.99); }
+        .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -12px var(--accent); }
+        .btn-primary:hover { background: var(--accent-strong); }
+        .btn-success { background: var(--success); color: var(--on-accent); box-shadow: 0 10px 24px -12px var(--success); }
+        .btn-warning { background: var(--amber); color: #1d1204; box-shadow: 0 10px 24px -12px var(--amber); }
+        .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+        .btn-outline { background: transparent; border-color: var(--line-strong); color: var(--accent); }
+        .btn-outline:hover { border-color: var(--accent); background: var(--accent-soft); }
+        .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+        .btn-ghost:hover { background: var(--accent-soft); }
+        .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+        .btn-lg { padding: 15px 24px; font-size: 15px; }
+        .btn-block { width: 100%; }
+        .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+        .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .pill-btn { padding: 8px 14px; border-radius: 12px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+        .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
+
+        /* ============ Surfaces ============ */
+        .glass-card { background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+        .tag-on { background: var(--success-soft); color: var(--success); }
+        .tag-off { background: var(--line); color: var(--muted); }
+        .tag-amber { background: var(--amber-soft); color: var(--amber); }
+        .tag-danger { background: var(--danger-soft); color: var(--danger); }
+
+        /* ============ Forms ============ */
+        .form-control { width: 100%; padding: 13px 15px; margin: 8px 0; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font-size: 15px; transition: border-color .2s, box-shadow .2s; }
+        .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+        .form-control::placeholder { color: var(--muted); opacity: .85; }
+        select.form-control { cursor: pointer; }
+        .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 10px; }
+
+        /* ============ ECG motif ============ */
+        .ecg { width: 100%; height: 70px; display: block; }
+        .ecg path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: ecgDraw 3.6s var(--ease) infinite; filter: drop-shadow(0 0 6px var(--accent-soft)); }
+        @keyframes ecgDraw { 0% { stroke-dashoffset: 1100; } 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1100; } }
+
+        /* ============ Top controls (login) ============ */
+        .top-controls { position: fixed; top: 18px; inset-inline-end: 18px; display: flex; gap: 8px; z-index: 50; }
+
+        /* ============ Login ============ */
+        .login-shell { flex: 1; display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; max-width: 1160px; width: 100%; margin: 0 auto; padding: 84px 22px 40px; }
+        @media (min-width: 960px) { .login-shell { grid-template-columns: 1.15fr 0.85fr; gap: 56px; padding-top: 60px; } }
+        .login-hero { animation: rise .8s var(--ease) both; }
+        .brand-mark { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+        .brand-mark .logo { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 19px; box-shadow: 0 12px 28px -12px var(--accent); }
+        .brand-mark small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--muted); }
+        .login-hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.15; margin: 34px 0 14px; font-weight: 700; }
+        .login-hero h1 em { font-style: normal; color: var(--accent); position: relative; white-space: nowrap; }
+        .login-hero h1 em::after { content: ''; position: absolute; inset-inline: 0; bottom: 4px; height: 10px; background: var(--amber-soft); z-index: -1; border-radius: 4px; }
+        .login-hero > p { font-size: 17px; line-height: 1.9; color: var(--muted); max-width: 540px; margin: 0; }
+        .journey { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 12px; max-width: 520px; }
+        .journey li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); animation: rise .7s var(--ease) both; animation-delay: calc(.15s + var(--i) * .1s); }
+        .journey li .j-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex-shrink: 0; }
+        .journey li:nth-child(3) .j-ico { background: var(--amber-soft); color: var(--amber); }
+        .journey li strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+        .journey li span { font-size: 13px; color: var(--muted); }
+        .journey .j-num { margin-inline-start: auto; font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--line-strong); }
+
+        .login-card { padding: 34px 30px; animation: rise .8s .1s var(--ease) both; position: relative; overflow: hidden; }
+        .login-card::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--amber)); }
+        .login-card h2 { margin: 0 0 4px; font-size: 22px; }
+        .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); margin: 22px 0 16px; }
+        .seg button { border: 0; background: transparent; padding: 10px; border-radius: 10px; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; justify-content: center; transition: .2s; }
+        .seg button.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 4px 14px -6px rgba(0,0,0,.3); }
+        .divider-text { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; margin: 18px 0 6px; }
+        .divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+        .login-error { color: var(--danger); background: var(--danger-soft); padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin: 14px 0 0; }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+        /* ============ Navbar ============ */
+        .navbar { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .user-chip { display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+        [dir="rtl"] .user-chip { padding: 6px 6px 6px 12px; }
+        .user-chip .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 12px; }
+        @media (min-width: 720px) { .user-chip { display: inline-flex; } }
+        .is-admin .js-lang { display: none !important; }
+
+        /* ============ Dashboard layout ============ */
+        .dashboard { flex: 1; display: flex; flex-direction: column; }
+        @media (min-width: 900px) { .dashboard { flex-direction: row; } }
+        .sidebar { padding: 14px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-solid) 55%, transparent); display: flex; flex-direction: column; gap: 16px; }
+        @media (min-width: 900px) { .sidebar { width: 270px; flex-shrink: 0; border-bottom: 0; border-inline-end: 1px solid var(--line); padding: 26px 18px; position: sticky; top: 65px; height: calc(100vh - 65px); } }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+        @media (min-width: 900px) { .sidebar-menu { flex-direction: column; } }
+        .sidebar-menu li { padding: 12px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 12px; white-space: nowrap; transition: .2s; position: relative; }
+        .sidebar-menu li i { width: 18px; text-align: center; }
+        .sidebar-menu li:hover { color: var(--ink); background: var(--accent-soft); }
+        .sidebar-menu li.active { color: var(--accent); background: var(--accent-soft); }
+        @media (min-width: 900px) { .sidebar-menu li.active::before { content: ''; position: absolute; inset-inline-start: -18px; top: 10px; bottom: 10px; width: 4px; border-radius: 4px; background: var(--accent); } }
+        .profile-card { display: none; margin-top: auto; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-align: center; }
+        @media (min-width: 900px) { .profile-card { display: block; } }
+        .profile-card .av-lg { width: 56px; height: 56px; border-radius: 18px; margin: 0 auto 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 22px; font-family: var(--font-display); font-weight: 700; }
+        .profile-card h4 { margin: 0 0 4px; font-size: 15px; }
+        .profile-card span { font-size: 12px; color: var(--muted); }
+        .main-content { flex: 1; padding: 26px 20px 40px; min-width: 0; }
+        @media (min-width: 900px) { .main-content { padding: 34px 40px 50px; } }
+        .page-head h2 { margin: 0 0 6px; font-size: 26px; }
+        .page-head p { margin: 0 0 24px; color: var(--muted); line-height: 1.8; }
+
+        /* ============ Employee hero ============ */
+        .hero-strip { display: grid; gap: 22px; grid-template-columns: 1fr; padding: 28px; margin-bottom: 30px; position: relative; overflow: hidden; animation: rise .6s var(--ease) both; }
+        @media (min-width: 1000px) { .hero-strip { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+        .hero-strip h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 32px); }
+        .hero-strip p { margin: 0; color: var(--muted); line-height: 1.8; }
+        .hero-strip .ecg { position: absolute; bottom: -8px; inset-inline: 0; height: 60px; opacity: .35; pointer-events: none; }
+        .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; }
+        .mini-stat { padding: 16px 12px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); text-align: center; }
+        .mini-stat strong { display: block; font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--accent); }
+        .mini-stat:nth-child(2) strong { color: var(--amber); }
+        .mini-stat span { font-size: 12px; color: var(--muted); }
+
+        /* ============ Video cards ============ */
+        .videos-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        @media (min-width: 700px) { .videos-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+        .video-card { padding: 22px; cursor: pointer; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i) * .07s); }
+        .video-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+        .video-card::after { content: ''; position: absolute; inset-inline-end: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: var(--accent-soft); transition: transform .5s var(--ease); }
+        .video-card:hover::after { transform: scale(1.4); }
+        .video-card.is-passed::after { background: var(--success-soft); }
+        .video-card.is-retry::after { background: var(--amber-soft); }
+        .vc-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+        .vc-index { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--line-strong); line-height: 1; }
+        .video-card h3 { margin: 0; font-size: 18px; line-height: 1.5; position: relative; z-index: 1; }
+        .vc-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+        .status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--line); color: var(--muted); }
+        .status-chip.passed { background: var(--success-soft); color: var(--success); }
+        .status-chip.retry { background: var(--amber-soft); color: var(--amber); }
+        .vc-score { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+        .meter { flex: 1; height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+        .meter i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+        .is-passed .meter i { background: var(--success); }
+        .is-retry .meter i { background: var(--amber); }
+        .video-card .btn { margin-top: auto; }
+
+        .empty-state { text-align: center; padding: 50px 24px; }
+        .empty-state .ico { width: 76px; height: 76px; border-radius: 24px; margin: 0 auto 18px; display: grid; place-items: center; font-size: 30px; background: var(--accent-soft); color: var(--accent); }
+        .empty-state h3 { margin: 0 0 8px; }
+        .empty-state p { margin: 0; color: var(--muted); line-height: 1.8; }
+        .skeleton { height: 210px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border: 1px solid var(--line); }
+        @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+        /* ============ Modals ============ */
+        .modal-overlay { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 14px; animation: fade .25s ease both; }
+        .modal-content { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 24px; padding: 28px 22px; max-width: 1000px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; box-shadow: var(--shadow); animation: pop .35s var(--ease) both; }
+        @media (min-width: 768px) { .modal-content { padding: 38px 42px; } }
+        .modal-close { position: absolute; top: 16px; inset-inline-end: 16px; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); cursor: pointer; display: grid; place-items: center; font-size: 15px; transition: .2s; z-index: 2; }
+        .modal-close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+        .modal-title { margin: 0 0 6px; text-align: center; font-size: 22px; padding: 0 40px; }
+        @keyframes fade { from { opacity: 0; } }
+        @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+        /* ============ Learning flow stepper ============ */
+        .stepper { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: s; }
+        .stepper li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
+        .stepper li::before { content: ''; position: absolute; top: 19px; inset-inline-start: calc(50% + 24px); width: calc(100% - 48px); height: 2px; background: var(--line); }
+        .stepper li:last-child::before { display: none; }
+        .stepper li.done::before { background: var(--accent); }
+        .stepper .dot { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--line); font-size: 15px; transition: .3s var(--ease); }
+        .stepper li.current { color: var(--ink); }
+        .stepper li.current .dot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+        .stepper li.done .dot { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+        .section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 19px; }
+        .section-title i { color: var(--accent); }
+        .section-sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+        /* ============ Quiz ============ */
+        .quiz-progress { position: sticky; top: -28px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 0; margin-bottom: 8px; background: var(--surface-solid); font-size: 13px; font-weight: 600; color: var(--muted); }
+        @media (min-width: 768px) { .quiz-progress { top: -38px; } }
+        .quiz-progress .meter { height: 8px; }
+        .q-card { min-width: 0; border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 0 0 16px; background: var(--raised); animation: rise .45s var(--ease) both; animation-delay: calc(min(var(--d), 8) * .04s); transition: border-color .2s; }
+        .q-card.missing { border-color: var(--danger); box-shadow: 0 0 0 4px var(--danger-soft); }
+        .q-head { display: flex; gap: 12px; align-items: flex-start; padding: 0; margin-bottom: 16px; font-weight: 600; font-size: 16px; line-height: 1.7; }
+        .q-num { flex-shrink: 0; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--font-display); font-size: 14px; }
+        .q-opts { display: grid; gap: 10px; }
+        .opt { position: relative; display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-solid); cursor: pointer; transition: border-color .2s, background-color .2s, transform .15s; font-size: 15px; line-height: 1.6; }
+        .opt:hover { border-color: var(--accent); }
+        .opt input { position: absolute; opacity: 0; pointer-events: none; }
+        .opt-key { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--muted); transition: .2s; }
+        .opt input[type="checkbox"] ~ .opt-key { border-radius: 8px; }
+        .opt-text { flex: 1; }
+        .opt-mark { opacity: 0; }
+        .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+        .opt:has(input:checked) .opt-key { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+        .opt:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft); }
+        .opt.is-correct { border-color: var(--success); background: var(--success-soft); }
+        .opt.is-correct .opt-key { background: var(--success); border-color: var(--success); color: var(--on-accent); }
+        .opt.is-correct .opt-mark { opacity: 1; color: var(--success); }
+        .opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
+        .opt.is-wrong .opt-key { background: var(--danger); border-color: var(--danger); color: #fff; }
+        .opt.is-wrong .opt-mark { opacity: 1; color: var(--danger); }
+        .q-card.reviewed .opt { cursor: default; }
+        .q-exp { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--success-soft); border-inline-start: 4px solid var(--success); font-size: 14px; line-height: 1.8; }
+        .q-exp strong { color: var(--success); }
+
+        /* ============ Results ============ */
+        @property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+        .result-panel { text-align: center; padding: 10px 0 6px; animation: rise .5s var(--ease) both; }
+        .result-panel h3 { font-size: 22px; margin: 4px 0 10px; }
+        .result-panel p { max-width: 560px; margin: 0 auto; line-height: 1.9; }
+        .score-ring { --tone: var(--accent); width: 156px; height: 156px; border-radius: 50%; margin: 0 auto 18px; position: relative; display: grid; place-items: center; background: conic-gradient(var(--tone) calc(var(--p) * 1%), var(--line) 0); animation: ringIn 1.3s var(--ease) both; }
+        .score-ring::before { content: ''; position: absolute; inset: 13px; border-radius: 50%; background: var(--surface-solid); }
+        .score-ring > div { position: relative; }
+        .score-ring strong { display: block; font-family: var(--font-display); font-size: 32px; line-height: 1.1; }
+        .score-ring span { font-size: 13px; color: var(--muted); font-weight: 600; }
+        .score-ring.tone-success { --tone: var(--success); }
+        .score-ring.tone-danger { --tone: var(--danger); }
+        @keyframes ringIn { from { --p: 0; } }
+        .result-icon { width: 90px; height: 90px; border-radius: 28px; margin: 0 auto 16px; display: grid; place-items: center; font-size: 38px; background: var(--success-soft); color: var(--success); }
+        .compare { display: inline-grid; grid-template-columns: repeat(3, auto); gap: 6px 22px; margin: 22px auto 0; padding: 14px 22px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); }
+        .compare div { text-align: center; }
+        .compare small { display: block; font-size: 12px; color: var(--muted); }
+        .compare b { font-family: var(--font-display); font-size: 20px; }
+        .compare .up { color: var(--success); }
+        .compare .down { color: var(--danger); }
+        .notice { display: flex; gap: 12px; align-items: flex-start; text-align: start; max-width: 560px; margin: 18px auto 0; padding: 14px 16px; border-radius: 14px; background: var(--amber-soft); color: var(--ink); font-size: 14px; line-height: 1.8; }
+        .notice i { color: var(--amber); margin-top: 5px; }
+        .review-head { margin: 34px 0 14px; padding-top: 24px; border-top: 1px dashed var(--line-strong); }
+
+        /* ============ Video ============ */
+        .video-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 4px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); }
+        .video-tabs button { flex: 1; padding: 11px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted); transition: .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+        .video-tabs button.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); }
+        .video-grid-inside { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 768px) { .video-grid-inside { grid-template-columns: 1fr 1fr; } .video-grid-inside:has(> .video-frame-box:only-child), .video-grid-inside.single { grid-template-columns: 1fr; } }
+        .video-frame-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #050b0c; }
+        .video-frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+        /* ============ Congrats ============ */
+        #congratsModal { z-index: 1200; }
+        .congrats-card { max-width: 480px; text-align: center; overflow: hidden; padding: 44px 30px 34px; }
+        .congrats-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(400px 220px at 50% 0%, var(--amber-soft), transparent 70%); pointer-events: none; }
+        .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .confetti i { position: absolute; top: -16px; left: var(--x); width: 8px; height: 14px; border-radius: 2px; background: var(--c); opacity: 0; animation: fall var(--dur) var(--d) ease-in forwards; }
+        @keyframes fall { 0% { opacity: 1; transform: translateY(0) rotate(var(--r)); } 100% { opacity: 0; transform: translateY(560px) rotate(calc(var(--r) + 600deg)); } }
+        .medal { position: relative; width: 104px; height: 104px; margin: 0 auto 20px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; color: #2a1903; background: conic-gradient(from 200deg, #f6c56b, #e0973a, #f8d48a, #d98a2b, #f6c56b); box-shadow: 0 0 0 8px var(--amber-soft), 0 20px 40px -18px #e0973a; animation: medalIn .8s var(--ease) both; }
+        @keyframes medalIn { from { transform: scale(.4) rotate(-30deg); opacity: 0; } }
+        .congrats-card h2 { font-size: 34px; margin: 0 0 8px; position: relative; }
+        .congrats-lead { font-size: 18px; font-weight: 600; margin: 0; position: relative; line-height: 1.7; }
+        .congrats-score { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 18px; padding: 10px 20px; border-radius: 14px; background: var(--success-soft); color: var(--success); position: relative; }
+        .congrats-score strong { font-family: var(--font-display); font-size: 24px; }
+
+        /* ============ Toast ============ */
+        .toast-stack { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 2000; display: grid; gap: 10px; width: min(92vw, 420px); }
+        .toast { display: flex; gap: 12px; align-items: center; padding: 13px 16px; border-radius: 14px; background: var(--surface-solid); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; animation: rise .35s var(--ease) both; transition: opacity .35s, transform .35s; }
+        .toast i { font-size: 17px; color: var(--accent); }
+        .toast-success i { color: var(--success); }
+        .toast-error i { color: var(--danger); }
+        .toast.out { opacity: 0; transform: translateY(8px); }
+
+        /* ============ Certificate tab ============ */
+        .cert-list { display: grid; gap: 12px; margin-top: 18px; }
+        .cert-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; flex-wrap: wrap; }
+        .cert-item .ci-title { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+        .cert-item .ci-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); }
+        .cert-item small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+        .name-form { padding: 30px; margin-top: 10px; text-align: center; max-width: 620px; }
+        .name-form h3 { color: var(--accent); margin: 0 0 8px; }
+        .name-form p { color: var(--muted); line-height: 1.8; }
+
+        .certificate-image-wrap { position: relative; width: 100%; max-width: 1200px; margin: 20px auto 0; aspect-ratio: 2000 / 1414; background: #fff; overflow: hidden; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+        .certificate-template { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+        .certificate-name { position: absolute; left: 15%; right: 15%; top: 44%; transform: translateY(-50%); text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 3vw, 42px); font-weight: 700; line-height: 1.25; direction: ltr; overflow-wrap: anywhere; }
+        .certificate-date { position: absolute; right: 11.5%; bottom: 14%; width: 18%; text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(14px, 1.5vw, 22px); font-weight: 600; direction: ltr; }
+
+        /* ============ Admin ============ */
+        .stats-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+        .stat-card { padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; gap: 16px; }
+        .stat-card .s-ico { width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); color: var(--accent); }
+        .stat-card:nth-child(2) .s-ico { background: var(--amber-soft); color: var(--amber); }
+        .stat-card:nth-child(3) .s-ico { background: var(--success-soft); color: var(--success); }
+        .stat-card h3 { font-size: 30px; margin: 0; }
+        .stat-card p { margin: 0; color: var(--muted); font-size: 13px; }
+        .panel { padding: 24px; margin-bottom: 22px; }
+        .panel > h3 { margin-top: 0; }
+        .table-responsive { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
+        table { width: 100%; border-collapse: collapse; text-align: start; font-size: 14px; }
+        th, td { padding: 14px; border-bottom: 1px solid var(--line); text-align: start; }
+        th { background: var(--raised); font-weight: 600; color: var(--muted); font-size: 13px; white-space: nowrap; }
+        tbody tr:hover td { background: var(--accent-soft); }
+        tbody tr:last-child td { border-bottom: 0; }
+        .option-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .check-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--line); cursor: pointer; font-weight: 600; font-size: 14px; }
+        .check-pill.sm { padding: 6px 10px; font-size: 12px; }
+        .check-pill input, .se-opt input[type="radio"], .se-opt input[type="checkbox"] { accent-color: var(--accent); transform: scale(1.2); }
+        .cert-form-box { margin-top: 15px; padding: 20px; border-radius: 14px; border: 1px dashed var(--amber); background: var(--amber-soft); }
+        .se-question { padding: 18px; margin-bottom: 16px; border-radius: 16px; background: var(--raised); border: 1px solid var(--line); }
+        .se-question-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .se-question .form-control { margin: 5px 0; padding: 10px 12px; font-size: 14px; }
+        .se-grid { display: grid; grid-template-columns: 1fr; gap: 0 10px; }
+        @media (min-width: 700px) { .se-grid { grid-template-columns: 1fr 1fr; } }
+        .se-opt { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; align-items: center; }
+        @media (min-width: 700px) { .se-opt { grid-template-columns: auto 1fr 1fr auto; } }
+        .se-opt .se-opt-text-en { grid-column: 2; }
+        @media (min-width: 700px) { .se-opt .se-opt-text-en { grid-column: auto; } }
+        .se-opinion { display: flex; gap: 8px; font-size: 13px; color: var(--muted); margin: 8px 0; cursor: pointer; }
+        .pass-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); margin-bottom: 16px; font-weight: 600; font-size: 14px; }
+        .pass-box input { width: 90px; margin: 0; text-align: center; }
+
+        .site-footer { text-align: center; padding: 18px 15px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); direction: ltr; letter-spacing: .06em; }
+
+        [dir="ltr"] .flip-ltr { transform: scaleX(-1); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+
+        @media print {
+            @page { size: A4 landscape; margin: 0; }
+            body * { visibility: hidden !important; }
+            #certificatePrint, #certificatePrint * { visibility: visible !important; }
+            #certificatePrint { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important; max-width: none !important; height: 100vh !important; aspect-ratio: auto !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            #certificatePrint .certificate-template { width: 100% !important; height: 100% !important; object-fit: fill !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating controls on the login screen -->
+<div class="top-controls" id="loginControls">
+    <button class="btn pill-btn js-lang" onclick="toggleLanguage()"><i class="fa-solid fa-language"></i> <span>English</span></button>
+    <button class="btn icon-btn js-theme" onclick="toggleTheme()" aria-label="Theme"><i class="fa-solid fa-sun"></i></button>
+</div>
+
+<nav class="navbar hidden" id="mainNavbar">
+    <div class="brand-mark">
+        <span class="logo"><i class="fa-solid fa-heart-pulse"></i></span>
+        <span>LMS System<small data-ar="مستشفى بدية" data-en="Bidiyah Hospital">مستشفى بدية</small></span>
+    </div>
+    <div class="nav-actions">
+        <span class="user-chip"><span class="av"><i class="fa-solid fa-user"></i></span><span id="navUserName"></span></span>
+        <button class="btn pill-btn js-lang" onclick="toggleLanguage()" id="langBtn"><i class="fa-solid fa-language"></i> <span>English</span></button>
+        <button class="btn icon-btn js-theme" onclick="toggleTheme()" aria-label="Theme"><i class="fa-solid fa-sun"></i></button>
+        <button class="btn icon-btn" onclick="logout()" aria-label="Logout" style="color:var(--danger);"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+</nav>
+
+<!-- Login Screen -->
+<main id="loginView" class="login-shell">
+    <section class="login-hero">
+        <div class="brand-mark">
+            <span class="logo"><i class="fa-solid fa-heart-pulse"></i></span>
+            <span>LMS System<small data-ar="منصة التعليم المستمر" data-en="Continuing Education Platform">منصة التعليم المستمر</small></span>
+        </div>
+        <h1><span data-ar="تعلّم من أجل" data-en="Learning for">تعلّم من أجل</span> <em data-ar="سلامة المريض" data-en="patient safety">سلامة المريض</em></h1>
+        <p data-ar="منصة التعليم المستمر لمنسوبي مستشفى بدية: قيّم معرفتك، شاهد المحتوى التوعوي، ثم اجتز التقييم لتحصل على شهادتك الإلكترونية." data-en="The continuing education platform for Bidiyah Hospital staff: check what you know, watch the awareness content, then pass the assessment to earn your e-certificate.">منصة التعليم المستمر لمنسوبي مستشفى بدية: قيّم معرفتك، شاهد المحتوى التوعوي، ثم اجتز التقييم لتحصل على شهادتك الإلكترونية.</p>
+        <ul class="journey">
+            <li style="--i:0"><span class="j-ico"><i class="fa-solid fa-clipboard-question"></i></span><div><strong data-ar="التقييم القبلي" data-en="Pre-assessment">التقييم القبلي</strong><span data-ar="اعرف مستواك قبل البدء" data-en="See where you stand before you start">اعرف مستواك قبل البدء</span></div><span class="j-num">01</span></li>
+            <li style="--i:1"><span class="j-ico"><i class="fa-solid fa-circle-play"></i></span><div><strong data-ar="المحتوى المرئي" data-en="Video content">المحتوى المرئي</strong><span data-ar="فيديوهات بالعربية والإنجليزية" data-en="Videos in Arabic and English">فيديوهات بالعربية والإنجليزية</span></div><span class="j-num">02</span></li>
+            <li style="--i:2"><span class="j-ico"><i class="fa-solid fa-award"></i></span><div><strong data-ar="التقييم البعدي والشهادة" data-en="Post-assessment and certificate">التقييم البعدي والشهادة</strong><span data-ar="اجتز الاختبار واحصل على شهادتك" data-en="Pass the test and get your certificate">اجتز الاختبار واحصل على شهادتك</span></div><span class="j-num">03</span></li>
+        </ul>
+        <svg class="ecg" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 H150 L162 44 L172 30 L182 44 H205 L215 52 L228 6 L242 74 L254 44 H300 L318 34 L336 44 H600"/></svg>
+    </section>
+
+    <section class="login-card glass-card">
+        <h2 data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</h2>
+        <p class="muted" style="margin:0;font-size:14px;" data-ar="اختر نوع الحساب للمتابعة" data-en="Choose your account type to continue">اختر نوع الحساب للمتابعة</p>
+        <div class="seg">
+            <button id="segEmp" class="active" onclick="switchLoginTab('emp')"><i class="fa-solid fa-id-badge"></i> <span data-ar="موظف" data-en="Employee">موظف</span></button>
+            <button id="segAdmin" onclick="switchLoginTab('admin')"><i class="fa-solid fa-user-shield"></i> <span data-ar="الإدارة" data-en="Admin">الإدارة</span></button>
+        </div>
+
+        <div id="loginEmpPane">
+            <label class="field-label" for="loginEmpId" data-ar="الرقم الوظيفي" data-en="Employee ID">الرقم الوظيفي</label>
+            <input type="text" id="loginEmpId" class="form-control" placeholder="مثال: 102938" data-ar-placeholder="مثال: 102938" data-en-placeholder="e.g. 102938">
+            <label class="field-label" for="loginPhone" data-ar="رقم الهاتف" data-en="Phone number">رقم الهاتف</label>
+            <input type="tel" id="loginPhone" class="form-control" placeholder="05xxxxxxxx" dir="ltr">
+            <button class="btn btn-primary btn-block btn-lg" style="margin-top:14px;" onclick="loginEmployee()"><i class="fa-solid fa-arrow-right-to-bracket"></i> <span data-ar="دخول الموظفين" data-en="Employee login">دخول الموظفين</span></button>
+            <div class="divider-text"><span data-ar="ليس لديك حساب؟" data-en="No account yet?">ليس لديك حساب؟</span></div>
+            <button class="btn btn-ghost btn-block" onclick="showRegisterModal()"><i class="fa-solid fa-user-plus"></i> <span data-ar="تسجيل موظف جديد" data-en="Register as a new employee">تسجيل موظف جديد</span></button>
+        </div>
+
+        <div id="loginAdminPane" class="hidden">
+            <label class="field-label" for="adminEmail" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+            <input type="email" id="adminEmail" class="form-control" dir="ltr" placeholder="admin@example.com">
+            <label class="field-label" for="adminPass" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+            <input type="password" id="adminPass" class="form-control" dir="ltr" placeholder="••••••••">
+            <button class="btn btn-primary btn-block btn-lg" style="margin-top:14px;" onclick="loginAdmin()"><i class="fa-solid fa-lock"></i> <span data-ar="دخول الإدارة" data-en="Admin login">دخول الإدارة</span></button>
+        </div>
+
+        <p id="loginError" class="login-error" style="display:none;"><i class="fa-solid fa-circle-exclamation"></i> <span data-ar="بيانات الدخول غير صحيحة" data-en="Invalid credentials">بيانات الدخول غير صحيحة</span></p>
+    </section>
+</main>
+
+<!-- Register Modal -->
+<div id="registerModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 460px;">
+        <button class="modal-close" onclick="document.getElementById('registerModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+        <h2 class="modal-title" data-ar="تسجيل موظف جديد" data-en="New employee registration">تسجيل موظف جديد</h2>
+        <p class="muted" style="text-align:center;margin:0 0 16px;font-size:14px;" data-ar="سجّل بياناتك مرة واحدة للوصول إلى الدورات" data-en="Register once to access the courses">سجّل بياناتك مرة واحدة للوصول إلى الدورات</p>
+        <input type="text" id="regName" class="form-control" placeholder="الاسم الكامل" data-ar-placeholder="الاسم الكامل" data-en-placeholder="Full name">
+        <input type="text" id="regEmpId" class="form-control" placeholder="الرقم الوظيفي" data-ar-placeholder="الرقم الوظيفي" data-en-placeholder="Employee ID">
+        <input type="tel" id="regPhone" class="form-control" placeholder="رقم الهاتف" data-ar-placeholder="رقم الهاتف" data-en-placeholder="Phone number">
+        <select id="regDept" class="form-control">
+            <option value="" data-ar="اختر القسم..." data-en="Select department...">اختر القسم...</option>
+            <option value="الإدارة" data-ar="الإدارة" data-en="Administration">الإدارة</option>
+            <option value="السجلات الطبية" data-ar="السجلات الطبية" data-en="Medical Records">السجلات الطبية</option>
+            <option value="الأطباء" data-ar="الأطباء" data-en="Physicians">الأطباء</option>
+            <option value="التمريض" data-ar="التمريض" data-en="Nursing">التمريض</option>
+            <option value="التضميد" data-ar="التضميد" data-en="Dressing">التضميد</option>
+            <option value="المختبرات" data-ar="المختبرات" data-en="Laboratories">المختبرات</option>
+            <option value="الأشعة" data-ar="الأشعة" data-en="Radiology">الأشعة</option>
+            <option value="الصيادلة" data-ar="الصيادلة" data-en="Pharmacy">الصيادلة</option>
+            <option value="الأسنان" data-ar="الأسنان" data-en="Dental">الأسنان</option>
+        </select>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px;" onclick="registerNewEmployee()"><i class="fa-solid fa-check"></i> <span data-ar="تسجيل ودخول" data-en="Register and sign in">تسجيل ودخول</span></button>
+    </div>
+</div>
+
+<!-- Update Phone Modal -->
+<div id="updatePhoneModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width: 420px; text-align: center;">
+        <button class="modal-close" onclick="document.getElementById('updatePhoneModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+        <div class="result-icon" style="background:var(--amber-soft);color:var(--amber);width:70px;height:70px;font-size:28px;border-radius:22px;"><i class="fa-solid fa-phone"></i></div>
+        <h2 class="modal-title" data-ar="تحديث رقم الهاتف" data-en="Update phone number">تحديث رقم الهاتف</h2>
+        <p class="muted" style="line-height:1.8;font-size:14px;" data-ar="أدخل رقم هاتفك الحالي، وسيُستخدم لتسجيل دخولك في المرات القادمة." data-en="Enter your current phone number. You will use it to sign in from now on.">أدخل رقم هاتفك الحالي، وسيُستخدم لتسجيل دخولك في المرات القادمة.</p>
+        <input type="tel" id="newPhoneInput" class="form-control" placeholder="05xxxxxxxx" dir="ltr" style="text-align:center;font-size:18px;">
+        <p id="phoneError" class="login-error" style="display:none;"></p>
+        <button class="btn btn-primary btn-block btn-lg" style="margin-top:12px;" onclick="saveNewPhoneNumber()"><span data-ar="حفظ ومتابعة" data-en="Save and continue">حفظ ومتابعة</span></button>
+    </div>
+</div>
+
+<!-- Employee View -->
+<div id="employeeView" class="dashboard hidden">
+    <aside class="sidebar">
+        <ul class="sidebar-menu" id="empMenu">
+            <li class="active" data-tab="videos" onclick="showEmployeeTab('videos')"><i class="fa-solid fa-circle-play"></i> <span data-ar="الدورات التوعوية" data-en="Awareness courses">الدورات التوعوية</span></li>
+            <li data-tab="certificate" onclick="showEmployeeTab('certificate')"><i class="fa-solid fa-award"></i> <span data-ar="شهاداتي" data-en="My certificates">شهاداتي</span></li>
+            <li onclick="showUpdatePhoneModal()"><i class="fa-solid fa-phone"></i> <span data-ar="تغيير رقم الهاتف" data-en="Change phone number">تغيير رقم الهاتف</span></li>
+        </ul>
+        <div class="profile-card">
+            <div class="av-lg" id="empAvatar"><i class="fa-solid fa-user"></i></div>
+            <h4 id="empNameDisplay"></h4>
+            <span id="empDeptDisplay"></span>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div id="empTab-videos">
+            <section class="hero-strip glass-card">
+                <div style="position:relative;">
+                    <p class="eyebrow" data-ar="رحلتك التعليمية" data-en="Your learning journey">رحلتك التعليمية</p>
+                    <h1 id="empGreeting"></h1>
+                    <p data-ar="ابدأ بالتقييم القبلي، شاهد الفيديو، ثم اجتز التقييم البعدي لتحصل على شهادتك الإلكترونية." data-en="Start with the pre-assessment, watch the video, then pass the post-assessment to earn your e-certificate.">ابدأ بالتقييم القبلي، شاهد الفيديو، ثم اجتز التقييم البعدي لتحصل على شهادتك الإلكترونية.</p>
+                </div>
+                <div class="mini-stats">
+                    <div class="mini-stat"><strong id="statPassed">0</strong><span data-ar="دورات مجتازة" data-en="Courses passed">دورات مجتازة</span></div>
+                    <div class="mini-stat"><strong id="statCerts">0</strong><span data-ar="شهادات" data-en="Certificates">شهادات</span></div>
+                    <div class="mini-stat"><strong id="statProgress">0%</strong><span data-ar="نسبة الإنجاز" data-en="Progress">نسبة الإنجاز</span></div>
+                </div>
+                <svg class="ecg" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 H150 L162 44 L172 30 L182 44 H205 L215 52 L228 6 L242 74 L254 44 H300 L318 34 L336 44 H600"/></svg>
+            </section>
+            <div class="page-head">
+                <h2 data-ar="الدورات المتاحة" data-en="Available courses">الدورات المتاحة</h2>
+                <p data-ar="اختر دورة للبدء. تحتاج إلى اجتياز التقييم البعدي للحصول على الشهادة." data-en="Pick a course to begin. You need to pass the post-assessment to receive the certificate.">اختر دورة للبدء. تحتاج إلى اجتياز التقييم البعدي للحصول على الشهادة.</p>
+            </div>
+            <div class="videos-grid" id="videosGrid">
+                <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+        </div>
+
+        <div id="empTab-certificate" class="hidden">
+            <div class="page-head">
+                <h2 data-ar="الشهادات الإلكترونية" data-en="E-certificates">الشهادات الإلكترونية</h2>
+                <p data-ar="تظهر هنا شهادات الدورات التي اجتزت اختبارها بنجاح." data-en="Certificates for the courses you passed appear here.">تظهر هنا شهادات الدورات التي اجتزت اختبارها بنجاح.</p>
+            </div>
+
+            <div id="certificateNameForm" class="glass-card name-form hidden">
+                <div class="result-icon" style="background:var(--amber-soft);color:var(--amber);"><i class="fa-solid fa-signature"></i></div>
+                <h3>Enter Your Name for the Certificate</h3>
+                <p>You have passed the assessment. Please type your full name in English exactly as it should appear on your certificate.</p>
+                <input type="text" id="certificateEnglishName" class="form-control" placeholder="Full name in English (e.g. Salem Ahmed Al-Harbi)" maxlength="100" autocomplete="name" dir="ltr" style="text-align:center;font-size:18px;">
+                <p id="certificateNameError" class="login-error" style="display:none;"></p>
+                <button class="btn btn-primary btn-block btn-lg" id="issueCertificateBtn" style="margin-top:12px;" onclick="submitCertificateName()">Confirm Name and Issue Certificate</button>
+                <p style="font-size:12px;margin-bottom:0;">Please check the spelling carefully. The same name is used on all your certificates.</p>
+            </div>
+
+            <div id="certListWrap" class="hidden">
+                <p class="muted" style="margin:0;"><span data-ar="الاسم على الشهادة:" data-en="Name on certificate:">الاسم على الشهادة:</span> <strong id="certNameShown" dir="ltr" style="color:var(--ink);"></strong></p>
+                <div id="certList" class="cert-list"></div>
+            </div>
+
+            <div id="certificateArea" class="hidden">
+                <div id="certificatePrint" class="certificate-image-wrap">
+                    <img class="certificate-template" id="certTemplateImg" src="certificate-template.png" alt="Certificate Template">
+                    <div class="certificate-name" id="certName"></div>
+                    <div class="certificate-date" id="certDate"></div>
+                </div>
+                <button class="btn btn-primary btn-block btn-lg" style="margin-top: 22px;" onclick="window.print()"><i class="fa-solid fa-print"></i> <span data-ar="طباعة / حفظ الشهادة PDF" data-en="Print / save certificate as PDF">طباعة / حفظ الشهادة PDF</span></button>
+            </div>
+
+            <div id="certMessage" class="glass-card empty-state" style="margin-top: 10px;">
+                <div class="ico" style="background:var(--line);color:var(--muted);"><i class="fa-solid fa-lock"></i></div>
+                <h3 data-ar="لم تجتز أي اختبار بعد" data-en="You haven't passed an assessment yet">لم تجتز أي اختبار بعد</h3>
+                <p data-ar="اجتز التقييم البعدي لأي دورة تتضمن شهادة، وستظهر شهادتك هنا." data-en="Pass the post-assessment of any course that includes a certificate and it will appear here.">اجتز التقييم البعدي لأي دورة تتضمن شهادة، وستظهر شهادتك هنا.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Learning flow modal -->
+<div id="videoModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
+        <p class="eyebrow" style="text-align:center;" data-ar="مسار التعلّم" data-en="Learning path">مسار التعلّم</p>
+        <h2 id="playingVideoTitle" class="modal-title"></h2>
+
+        <ol class="stepper" id="flowStepper">
+            <li data-step="0"><span class="dot"><i class="fa-solid fa-clipboard-question"></i></span><span data-ar="التقييم القبلي" data-en="Pre-assessment">التقييم القبلي</span></li>
+            <li data-step="1"><span class="dot"><i class="fa-solid fa-play"></i></span><span data-ar="المشاهدة" data-en="Watch">المشاهدة</span></li>
+            <li data-step="2"><span class="dot"><i class="fa-solid fa-brain"></i></span><span data-ar="التقييم البعدي" data-en="Post-assessment">التقييم البعدي</span></li>
+            <li data-step="3"><span class="dot"><i class="fa-solid fa-award"></i></span><span data-ar="النتيجة" data-en="Result">النتيجة</span></li>
+        </ol>
+
+        <!-- Pre Quiz -->
+        <section id="preQuizSection" class="hidden">
+            <h3 class="section-title"><i class="fa-solid fa-clipboard-question"></i> <span data-ar="التقييم القبلي (قبل الفيديو)" data-en="Pre-assessment (before the video)">التقييم القبلي (قبل الفيديو)</span></h3>
+            <p class="section-sub" data-ar="أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة." data-en="Answer with what you know right now. This measures your knowledge before watching.">أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة.</p>
+            <div class="quiz-progress"><span id="preQuizFormCount"></span><div class="meter"><i id="preQuizFormBar" style="width:0"></i></div></div>
+            <form id="preQuizForm" onsubmit="return false;"></form>
+            <button class="btn btn-primary btn-block btn-lg" onclick="submitPreQuiz()"><span data-ar="إرسال وعرض النتيجة" data-en="Submit and see my result">إرسال وعرض النتيجة</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
+        </section>
+
+        <!-- Pre Result -->
+        <section id="preResultSection" class="hidden">
+            <div class="result-panel" id="preResultBody"></div>
+            <div class="btn-row"><button class="btn btn-primary btn-lg" onclick="goStep('video')"><i class="fa-solid fa-play"></i> <span data-ar="مشاهدة الفيديو الآن" data-en="Watch the video now">مشاهدة الفيديو الآن</span></button></div>
+        </section>
+
+        <!-- Video -->
+        <section id="videoSection" class="hidden">
+            <h3 class="section-title"><i class="fa-solid fa-circle-play"></i> <span data-ar="شاهد الفيديو" data-en="Watch the video">شاهد الفيديو</span></h3>
+            <p class="section-sub" data-ar="شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي." data-en="Watch the videos in full in your preferred language, then continue to the post-assessment.">شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي.</p>
+            <div class="video-tabs">
+                <button id="btn-ar" class="active" onclick="switchVideoLang('ar')"><i class="fa-solid fa-language"></i> <span data-ar="الفيديوهات العربية" data-en="Arabic videos">الفيديوهات العربية</span></button>
+                <button id="btn-en" onclick="switchVideoLang('en')"><i class="fa-solid fa-language"></i> <span data-ar="الفيديوهات الإنجليزية" data-en="English videos">الفيديوهات الإنجليزية</span></button>
+            </div>
+            <div id="videoGridAr" class="video-grid-inside">
+                <div class="video-frame-box"><iframe src="" id="arVid1" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+                <div class="video-frame-box"><iframe src="" id="arVid2" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+            </div>
+            <div id="videoGridEn" class="video-grid-inside hidden">
+                <div class="video-frame-box"><iframe src="" id="enVid1" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+                <div class="video-frame-box"><iframe src="" id="enVid2" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+            </div>
+            <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
+        </section>
+
+        <!-- Post Result (shown above the reviewed answers) -->
+        <section id="postResultSection" class="hidden">
+            <div class="result-panel" id="postResultBody"></div>
+        </section>
+
+        <!-- Post Quiz -->
+        <section id="postQuizSection" class="hidden">
+            <div id="postQuizHeader">
+                <h3 class="section-title"><i class="fa-solid fa-brain"></i> <span data-ar="التقييم البعدي (لقياس الاستفادة)" data-en="Post-assessment (measuring what you learned)">التقييم البعدي (لقياس الاستفادة)</span></h3>
+                <p class="section-sub" id="postQuizSub"></p>
+                <div class="quiz-progress"><span id="postQuizFormCount"></span><div class="meter"><i id="postQuizFormBar" style="width:0"></i></div></div>
+            </div>
+            <div id="postReviewHeader" class="review-head hidden">
+                <h3 class="section-title"><i class="fa-solid fa-list-check"></i> <span data-ar="مراجعة الإجابات" data-en="Answer review">مراجعة الإجابات</span></h3>
+            </div>
+            <form id="postQuizForm" onsubmit="return false;"></form>
+            <button class="btn btn-success btn-block btn-lg" id="submitPostBtn" onclick="submitPostQuiz()"><span data-ar="إنهاء وإرسال النتائج" data-en="Finish and submit">إنهاء وإرسال النتائج</span> <i class="fa-solid fa-check"></i></button>
+        </section>
+    </div>
+</div>
+
+<!-- Congratulations popup -->
+<div id="congratsModal" class="modal-overlay hidden">
+    <div class="modal-content congrats-card">
+        <div class="confetti" id="confetti"></div>
+        <button class="modal-close" onclick="closeCongrats()"><i class="fa-solid fa-xmark"></i></button>
+        <div id="congratsBody" style="position:relative;"></div>
+    </div>
+</div>
+
+<!-- Admin View -->
+<div id="adminView" class="dashboard hidden">
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li class="active" onclick="showAdminTab('stats')"><i class="fa-solid fa-chart-pie"></i> الإحصائيات</li>
+            <li onclick="showAdminTab('manageVideos')"><i class="fa-solid fa-photo-film"></i> إدارة الفيديوهات</li>
+            <li onclick="showAdminTab('surveys')"><i class="fa-solid fa-list-check"></i> إدارة الاستبيانات</li>
+            <li onclick="showAdminTab('employees')"><i class="fa-solid fa-users-gear"></i> بيانات الموظفين</li>
+        </ul>
+        <div class="profile-card">
+            <div class="av-lg"><i class="fa-solid fa-user-shield"></i></div>
+            <h4>مدير النظام</h4>
+            <span>لوحة الإدارة</span>
+        </div>
+    </aside>
+    <main class="main-content">
+
+        <div id="adminTab-stats">
+            <div class="page-head"><h2>لوحة القيادة والإحصائيات</h2><p>متابعة تقدم الموظفين ونتائج الاختبارات.</p></div>
+            <div class="stats-grid">
+                <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-users"></i></span><div><h3 id="totalEmpCount">0</h3><p>إجمالي الموظفين</p></div></div>
+                <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-user-clock"></i></span><div><h3 id="activeEmpCount">0</h3><p>موظفون نشطون</p></div></div>
+                <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-circle-check"></i></span><div><h3 id="totalCompletions">0</h3><p>اختبارات مجتازة</p></div></div>
+            </div>
+            <div class="glass-card panel">
+                <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap;">
+                    <label style="font-weight: 600;">تصفية حسب القسم:</label>
+                    <select class="form-control" id="deptFilter" onchange="renderAdminStatsTable()" style="width: auto; margin: 0; padding: 10px 15px;">
+                        <option value="all">جميع الأقسام</option>
+                        <option value="الإدارة">الإدارة</option>
+                        <option value="السجلات الطبية">السجلات الطبية</option>
+                        <option value="الأطباء">الأطباء</option>
+                        <option value="التمريض">التمريض</option>
+                        <option value="التضميد">التضميد</option>
+                        <option value="المختبرات">المختبرات</option>
+                        <option value="الأشعة">الأشعة</option>
+                        <option value="الصيادلة">الصيادلة</option>
+                        <option value="الأسنان">الأسنان</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>القسم</th><th>الاختبارات المجتازة</th><th>عدد المحاولات</th><th>آخر نتيجة</th></tr></thead>
+                        <tbody id="adminStatsList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminTab-manageVideos" class="hidden">
+            <div class="page-head"><h2>إدارة المحتوى</h2><p>أضف الفيديوهات وحدد الاستبيانات ودرجة النجاح والشهادة.</p></div>
+            <div class="glass-card panel">
+                <h3 style="color: var(--accent);">إضافة فيديو جديد</h3>
+                <p class="muted" style="font-size: 14px; margin-bottom: 12px;">أضف روابط الفيديو، ثم اختر الاستبيان القبلي والبعدي وفورم الشهادة. يمكنك تعديل الأسئلة لاحقاً (بالعربية والإنجليزية) من زر "تعديل الاستبيان".</p>
+                <input type="text" id="newVideoTitle" class="form-control" placeholder="عنوان الفيديو (مثال: نظام أمان - الفيديوهات الأساسية)">
+                <input type="text" id="newVideoUrlAr1" class="form-control" placeholder="رابط الفيديو العربي (1)" dir="ltr">
+                <input type="text" id="newVideoUrlAr2" class="form-control" placeholder="رابط الفيديو العربي (2) - اختياري" dir="ltr">
+                <input type="text" id="newVideoUrlEn1" class="form-control" placeholder="رابط الفيديو الإنجليزي (1)" dir="ltr">
+                <input type="text" id="newVideoUrlEn2" class="form-control" placeholder="رابط الفيديو الإنجليزي (2) - اختياري" dir="ltr">
+                <div class="option-row">
+                    <label class="check-pill"><input type="checkbox" id="newVideoPre" checked> <i class="fa-solid fa-clipboard-question"></i> استبيان قبلي</label>
+                    <label class="check-pill"><input type="checkbox" id="newVideoPost" checked> <i class="fa-solid fa-brain"></i> استبيان بعدي</label>
+                    <label class="check-pill"><input type="checkbox" id="newVideoDefaultQs" checked> <i class="fa-solid fa-copy"></i> البدء بالأسئلة الافتراضية</label>
+                    <label class="check-pill"><i class="fa-solid fa-bullseye"></i> درجة النجاح % <input type="number" id="newVideoPass" class="form-control" value="80" min="1" max="100" style="width:80px;margin:0;padding:6px;text-align:center;"></label>
+                </div>
+                <div id="newVideoCertBox" class="cert-form-box hidden">
+                    <h4 style="margin:0 0 5px; color:var(--amber);"><i class="fa-solid fa-award"></i> فورم الشهادة لهذا الفيديو</h4>
+                    <input type="text" id="newVideoCertTitle" class="form-control" placeholder="عنوان الشهادة (مثال: شهادة إتمام دورة ...)">
+                    <input type="text" id="newVideoCertTemplate" class="form-control" placeholder="رابط صورة قالب الشهادة (اتركه فارغاً لاستخدام القالب الافتراضي)" dir="ltr">
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 15px;">
+                    <button type="button" class="btn btn-outline" id="newVideoCertBtn" onclick="toggleNewVideoCert()" style="flex:1; border-color: var(--amber); color: var(--amber);"><i class="fa-solid fa-award"></i> <span>إضافة فورم للشهادة</span></button>
+                    <button class="btn btn-primary" style="flex:2;" onclick="addNewVideo()"><i class="fa-solid fa-plus"></i> حفظ الفيديو</button>
+                </div>
+            </div>
+
+            <div class="glass-card panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; flex-wrap: wrap;">
+                    <h3 style="margin: 0; color: var(--success);">الفيديوهات الحالية في المنصة</h3>
+                    <button class="btn btn-outline" onclick="seedVideos()"><i class="fa-solid fa-cloud-arrow-down"></i> إضافة الفيديوهات الافتراضية</button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>العنوان</th><th>الرابط (عربي 1)</th><th>الرابط (إنجليزي 1)</th><th>الاستبيان / الشهادة</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="adminVideosList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminTab-surveys" class="hidden">
+            <div class="page-head"><h2>إدارة الاستبيانات</h2><p>اختر الفيديو لتعديل الاستبيان القبلي والبعدي (بالعربية والإنجليزية) ودرجة النجاح وفورم الشهادة. يمكنك أيضاً تعديل الأسئلة الافتراضية للفيديوهات الجديدة.</p></div>
+            <div class="glass-card panel">
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>الفيديو</th><th>الاستبيان القبلي</th><th>الاستبيان البعدي</th><th>درجة النجاح</th><th>الشهادة</th><th>الإجراءات</th></tr></thead>
+                        <tbody id="adminSurveysList"></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-outline btn-block" style="margin-top:20px;" onclick="openSurveyEditor('__defaults__')"><i class="fa-solid fa-sliders"></i> تعديل الأسئلة الافتراضية للفيديوهات الجديدة</button>
+            </div>
+        </div>
+
+        <div id="adminTab-employees" class="hidden">
+            <div class="page-head"><h2>الموظفون المسجلون</h2><p>يسجّل كل موظف حسابه بنفسه من شاشة الدخول عبر زر "تسجيل موظف جديد".</p></div>
+            <div class="glass-card panel">
+                <p class="muted" style="line-height: 1.8; margin-top: 0;">يمكنك من هنا حذف جميع بيانات الموظفين القديمة ليبدأ الجميع بتسجيل جديد.</p>
+                <button class="btn btn-danger btn-block btn-lg" onclick="deleteAllEmployees()" id="deleteAllEmpBtn"><i class="fa-solid fa-trash"></i> حذف جميع بيانات الموظفين</button>
+                <p id="deleteEmpStatus" style="font-weight: 600; margin-top: 15px; font-size: 14px;"></p>
+            </div>
+            <div class="glass-card panel">
+                <h3>عدد المسجلين: <span id="registeredEmpCount">0</span></h3>
+                <div class="table-responsive"><table>
+                    <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>القسم</th><th>الهاتف</th><th></th></tr></thead>
+                    <tbody id="adminEmpList"><tr><td colspan="5" style="text-align:center;">جاري التحميل...</td></tr></tbody>
+                </table></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Survey Editor Modal -->
+<div id="surveyEditorModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeSurveyEditor()"><i class="fa-solid fa-xmark"></i></button>
+        <h2 id="surveyEditorTitle" class="modal-title" style="margin-bottom:20px;">تعديل الاستبيان</h2>
+
+        <div class="video-tabs">
+            <button id="seTab-pre" class="active" onclick="switchSurveyTab('pre')"><i class="fa-solid fa-clipboard-question"></i> الاستبيان القبلي</button>
+            <button id="seTab-post" onclick="switchSurveyTab('post')"><i class="fa-solid fa-brain"></i> الاستبيان البعدي</button>
+            <button id="seTab-cert" onclick="switchSurveyTab('cert')"><i class="fa-solid fa-award"></i> فورم الشهادة</button>
+        </div>
+
+        <div id="sePanel-pre">
+            <label class="check-pill" style="margin-bottom:15px;"><input type="checkbox" id="sePreEnabled"> تفعيل الاستبيان القبلي لهذا الفيديو</label>
+            <div id="sePreList"></div>
+            <button class="btn btn-outline btn-block" onclick="addSurveyQuestion('pre')"><i class="fa-solid fa-plus"></i> إضافة سؤال قبلي</button>
+        </div>
+        <div id="sePanel-post" class="hidden">
+            <label class="check-pill" style="margin-bottom:15px;"><input type="checkbox" id="sePostEnabled"> تفعيل الاستبيان البعدي لهذا الفيديو</label>
+            <div class="pass-box" id="sePassBox"><i class="fa-solid fa-bullseye"></i> درجة النجاح المطلوبة للحصول على الشهادة: <input type="number" id="sePassPercent" class="form-control" min="1" max="100" value="80"> %</div>
+            <div id="sePostList"></div>
+            <button class="btn btn-outline btn-block" onclick="addSurveyQuestion('post')"><i class="fa-solid fa-plus"></i> إضافة سؤال بعدي</button>
+        </div>
+        <div id="sePanel-cert" class="hidden">
+            <div id="seCertNoForm" class="glass-card empty-state">
+                <div class="ico" style="background:var(--amber-soft);color:var(--amber);"><i class="fa-solid fa-award"></i></div>
+                <p>لا يوجد فورم شهادة لهذا الفيديو بعد. أضف فورم الشهادة ليتمكن الموظف من إصدار شهادته بعد اجتياز الاختبار.</p>
+                <button class="btn btn-success" style="margin-top:14px;" onclick="setEditorCert(true)"><i class="fa-solid fa-plus"></i> إضافة فورم للشهادة</button>
+            </div>
+            <div id="seCertForm" class="cert-form-box hidden">
+                <label style="font-weight:600;">عنوان الشهادة</label>
+                <input type="text" id="seCertTitle" class="form-control" placeholder="مثال: شهادة إتمام دورة الإبلاغ عن الحوادث">
+                <label style="font-weight:600;">رابط صورة قالب الشهادة</label>
+                <input type="text" id="seCertTemplate" class="form-control" dir="ltr" placeholder="certificate-template.png">
+                <p class="muted" style="font-size: 13px; margin-top:0;">اتركه فارغاً لاستخدام القالب الافتراضي. يُكتب اسم الموظف بالإنجليزية وتاريخ الإصدار على القالب تلقائياً.</p>
+                <button class="btn btn-danger" onclick="setEditorCert(false)"><i class="fa-solid fa-trash"></i> إزالة فورم الشهادة</button>
+            </div>
+        </div>
+
+        <p class="muted" style="font-size: 13px; margin-top: 20px; line-height:1.8;">ملاحظة: اكتب كل سؤال وخياراته بالعربية والإنجليزية؛ يرى الموظف اللغة التي اختارها في المنصة. اختر "سؤال رأي" للأسئلة التي لا تُحتسب في الدرجة، و"اختيار متعدد" للأسئلة التي لها أكثر من إجابة صحيحة.</p>
+        <button class="btn btn-success btn-block btn-lg" id="saveSurveyBtn" style="margin-top: 10px;" onclick="saveSurveyEditor()"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات</button>
+    </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<footer class="site-footer">By: Jouharah.IT &amp; Badriya.QS</footer>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyC_I9mz4no0Bs1eF7E37YLzJuGsQewjqnk",
+        authDomain: "aman-survey-4915b.firebaseapp.com",
+        projectId: "aman-survey-4915b",
+        storageBucket: "aman-survey-4915b.firebasestorage.app",
+        messagingSenderId: "214719026421",
+        appId: "1:214719026421:web:4d4c8a2d9e99378fe421bc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentEmployee = null;
+    let currentVideo = null;
+    let allVideos = [];
+    let employeeResults = [];
+    let allResults = [];
+    let currentLang = localStorage.getItem('lmsLang') === 'en' ? 'en' : 'ar';
+    let flow = null;          // حالة مسار التعلم الحالي داخل نافذة الفيديو
+    let lastCongrats = null;  // بيانات نافذة التهنئة
+    let shownCertId = null;   // الشهادة المعروضة حالياً
+    let dashboardLoaded = false;
+
+    const PASS_DEFAULT = 80;
+    const DEFAULT_CERT_TEMPLATE = "certificate-template.png";
+
+    // ================= Default questions (Arabic + English) =================
+    const PRE_DEFAULT = [
+        { q: "ما الهدف الأساسي من الإبلاغ عن الحوادث؟", qEn: "What is the main purpose of incident reporting?",
+          opts: ["معاقبة الموظف", "التعلم من الحوادث ومنع تكرارها", "تسجيل الأخطاء فقط"],
+          optsEn: ["Punishing the employee", "Learning from incidents and preventing recurrence", "Only recording errors"], correct: 1 },
+        { q: "هل يجب الإبلاغ عن الحالات التي كادت أن تحدث (Near Miss)؟", qEn: "Should situations that almost happened (Near Miss) be reported?",
+          opts: ["نعم", "لا", "فقط إذا تكررت"], optsEn: ["Yes", "No", "Only if they happen again"], correct: 0 },
+        { q: "ما المقصود بـ Near Miss؟", qEn: "What does Near Miss mean?",
+          opts: ["حادث تسبب بضرر جسيم", "حالة كادت أن تصل للمريض وتم تداركها", "شكوى من المريض"],
+          optsEn: ["An incident that caused serious harm", "An event that almost reached the patient but was caught in time", "A complaint from the patient"], correct: 1 },
+        { q: "من المسؤول عن الإبلاغ عن الحوادث؟", qEn: "Who is responsible for reporting incidents?",
+          opts: ["قسم الجودة فقط", "الطبيب والممرض فقط", "جميع الموظفين"], optsEn: ["The quality department only", "Doctors and nurses only", "All staff"], correct: 2 },
+        { q: "ماذا يجب أن يتضمن وصف الحادث؟", qEn: "What should the incident description include?",
+          opts: ["وصف واضح وموضوعي والإجراءات المتخذة", "اسم الموظف فقط", "الآراء الشخصية والاتهامات"],
+          optsEn: ["A clear, objective description and the actions taken", "The employee's name only", "Personal opinions and accusations"], correct: 0 },
+        { q: "ماذا يحدث بعد تقديم البلاغ؟", qEn: "What happens after a report is submitted?",
+          opts: ["يتم حفظه فقط", "تتم مراجعته وتحليل أسبابه واتخاذ إجراءات", "لا يتم اتخاذ أي إجراء"],
+          optsEn: ["It is just filed", "It is reviewed, its causes analysed and actions taken", "No action is taken"], correct: 1 },
+        { q: "هل الإبلاغ يهدف إلى البحث عن المخطئ؟", qEn: "Is reporting meant to find who is at fault?",
+          opts: ["نعم", "لا، الهدف التعلم وتحسين النظام", "حسب نوع القسم"], optsEn: ["Yes", "No, the aim is learning and improving the system", "It depends on the department"], correct: 1 },
+        { q: "متى يجب الإبلاغ عن الحادث؟", qEn: "When should an incident be reported?",
+          opts: ["عند وقوع ضرر فقط", "عند وقوع حادث أو اكتشاف Near Miss", "عند طلب قسم الجودة فقط"],
+          optsEn: ["Only when harm occurs", "When an incident occurs or a Near Miss is discovered", "Only when the quality department asks"], correct: 1 }
+    ];
+
+    const POST_DEFAULT = [
+        { qEn: "What is the main purpose of incident reporting in healthcare facilities?", q: "ما الهدف الرئيسي من الإبلاغ عن الحوادث في المنشآت الصحية؟",
+          optsEn: ["Identifying and blaming the responsible staff", "Learning from incidents, improving patient safety and preventing recurrence", "Reporting only incidents resulting in death", "Increasing administrative documentation"],
+          opts: ["تحديد الموظف المسؤول ولومه", "التعلم من الحوادث وتحسين سلامة المرضى ومنع تكرارها", "الإبلاغ فقط عن الحوادث التي تنتج عنها وفاة", "زيادة التوثيق الإداري"], correct: 1,
+          exp: "الهدف هو التعلم وتحسين سلامة المرضى ومنع تكرار الحوادث.", expEn: "The goal is to learn, improve patient safety and prevent recurrence." },
+        { qEn: "A nurse prepares an incorrect medication dose but identifies the error before administering it to the patient. How is this classified?", q: "حضّرت ممرضة جرعة دواء غير صحيحة لكنها اكتشفت الخطأ قبل إعطائه للمريض. كيف يُصنّف هذا الحدث؟",
+          optsEn: ["Near Miss", "Sentinel Event", "Adverse Event", "Clinical Complication"],
+          opts: ["حادث وشيك (Near Miss)", "حدث جسيم (Sentinel Event)", "حدث ضار (Adverse Event)", "مضاعفة سريرية"], correct: 0,
+          exp: "تم تدارك الخطأ قبل وصوله إلى المريض ودون ضرر، لذا هو حادث وشيك.", expEn: "The error was caught before reaching the patient, so it is a Near Miss." },
+        { qEn: "Which situation may be classified as a Sentinel Event?", q: "أي من الحالات التالية قد يُصنّف كحدث جسيم (Sentinel Event)؟",
+          optsEn: ["A medication was administered and resulted in the patient's death", "A patient-name mismatch was identified before blood sample collection", "A patient fell and sustained a minor injury", "A routine appointment delay without patient harm"],
+          opts: ["إعطاء دواء أدى إلى وفاة المريض", "اكتشاف عدم تطابق اسم المريض قبل سحب عينة الدم", "سقوط مريض وتعرضه لإصابة بسيطة", "تأخر موعد روتيني دون ضرر للمريض"], correct: 0,
+          exp: "الوفاة الناتجة عن خطأ دوائي تُعد حدثاً جسيماً.", expEn: "A death resulting from a medication error is a Sentinel Event." },
+        { qEn: "An incorrect medication was administered, but no harm occurred after assessment. How is this classified?", q: "تم إعطاء دواء غير صحيح، ولكن لم ينتج أي ضرر بعد التقييم. كيف يُصنّف؟",
+          optsEn: ["Near Miss", "General Incident", "Sentinel Event", "Not reportable"],
+          opts: ["حادث وشيك", "حادث عام", "حدث جسيم", "لا يستدعي الإبلاغ"], correct: 1,
+          exp: "وصل الخطأ إلى المريض دون أن يسبب ضرراً، لذا هو حادث عام.", expEn: "The error reached the patient without causing harm, so it is a General Incident." },
+        { qEn: "A lab staff discovers incorrect patient ID on a sample before it reaches the lab. What is the action?", q: "اكتشف موظف المختبر خطأً في تعريف المريض على عينة قبل وصولها إلى المختبر. ما الإجراء الصحيح؟",
+          optsEn: ["Correct it without reporting", "Report the incident according to the approved procedure", "Wait until it happens again", "Ignore it because there was no harm"],
+          opts: ["تصحيح الخطأ دون إبلاغ", "الإبلاغ عن الحادث وفق الإجراء المعتمد", "الانتظار حتى يتكرر", "تجاهله لعدم حدوث ضرر"], correct: 1,
+          exp: "يجب الإبلاغ دائماً وفق الإجراءات المعتمدة حتى لو تم تدارك الخطأ.", expEn: "Always report according to the approved procedure, even if the error was caught." },
+        { qEn: "Which information is most important when documenting an incident report?", q: "ما المعلومات الأكثر أهمية عند توثيق بلاغ الحادث؟",
+          optsEn: ["General statements", "Personal opinions", "Accurate description of what, when, where, and actions taken", "Staff names only"],
+          opts: ["عبارات عامة", "آراء شخصية", "وصف دقيق لما حدث ومتى وأين والإجراءات المتخذة", "أسماء الموظفين فقط"], correct: 2,
+          exp: "الوصف الدقيق والموضوعي هو الأهم في التوثيق.", expEn: "An accurate, objective description matters most." },
+        { qEn: "A patient falls and sustains an injury. What should the staff do FIRST?", q: "سقط مريض وتعرّض لإصابة. ما الذي يجب على الموظف فعله أولاً؟",
+          optsEn: ["Complete the AMAN report first", "Ensure patient safety, assess, provide care, then report", "Inform colleagues only", "Wait until the end of the shift"],
+          opts: ["إكمال بلاغ أمان أولاً", "ضمان سلامة المريض وتقييمه وتقديم الرعاية ثم الإبلاغ", "إبلاغ الزملاء فقط", "الانتظار حتى نهاية المناوبة"], correct: 1,
+          exp: "سلامة المريض أولاً، ثم الإبلاغ.", expEn: "Patient safety comes first, then reporting." },
+        { qEn: "What to do if unsure about the correct incident classification in AMAN?", q: "ماذا تفعل إذا لم تكن متأكداً من التصنيف الصحيح للحادث في نظام أمان؟",
+          optsEn: ["Avoid reporting", "Select a classification randomly", "Refer to reporting guidelines or seek assistance", "Delay reporting"],
+          opts: ["تجنّب الإبلاغ", "اختيار تصنيف عشوائي", "الرجوع إلى إرشادات الإبلاغ أو طلب المساعدة", "تأجيل الإبلاغ"], correct: 2,
+          exp: "ارجع إلى إرشادات الإبلاغ أو اطلب المساعدة من المسؤول المختص.", expEn: "Check the reporting guidelines or ask the responsible person for help." },
+        { qEn: "What does Just Culture mean?", q: "ما المقصود بثقافة العدالة (Just Culture)؟",
+          optsEn: ["Punishing every staff member who makes an error", "Encouraging reporting, learning, and fair accountability", "Avoiding investigation", "Allowing errors without action"],
+          opts: ["معاقبة كل موظف يخطئ", "تشجيع الإبلاغ والتعلم والمساءلة العادلة", "تجنّب التحقيق", "السماح بالأخطاء دون اتخاذ إجراء"], correct: 1,
+          exp: "ثقافة العدالة تشجع الإبلاغ والتعلم مع مساءلة عادلة.", expEn: "Just Culture encourages reporting and learning with fair accountability." },
+        { qEn: "Which information should be included in a good report? Select ALL correct.", q: "أي من المعلومات التالية يجب أن يتضمنها البلاغ الجيد؟ (اختر كل ما ينطبق)", type: "multiple",
+          optsEn: ["Date, time and location", "Objective and clear description", "Immediate actions taken and outcome", "Personal accusations"],
+          opts: ["التاريخ والوقت والمكان", "وصف موضوعي وواضح", "الإجراءات الفورية المتخذة والنتيجة", "اتهامات شخصية"], correct: [0, 1, 2],
+          exp: "لا يجب إدراج الاتهامات الشخصية في البلاغ.", expEn: "Personal accusations should never be included." },
+        { qEn: "When starting a new report in AMAN, what should be selected first?", q: "عند البدء ببلاغ جديد في نظام أمان، ما الذي يجب اختياره أولاً؟",
+          optsEn: ["Reporting Type", "Staff Evaluation", "Patient Appointment", "Monthly Report"],
+          opts: ["نوع البلاغ (Reporting Type)", "تقييم الموظف", "موعد المريض", "التقرير الشهري"], correct: 0,
+          exp: "أول خطوة هي اختيار نوع البلاغ.", expEn: "The first step is choosing the Reporting Type." },
+        { qEn: "What are the main incident reporting classifications?", q: "ما التصنيفات الرئيسية للإبلاغ عن الحوادث؟",
+          optsEn: ["General, Sentinel, and Near Miss", "Medication, Appointment, Referral", "Emergency, Routine, Follow-up", "Clinical, Administrative, Financial"],
+          opts: ["حادث عام، حدث جسيم، حادث وشيك", "أدوية، مواعيد، إحالات", "طوارئ، روتيني، متابعة", "سريري، إداري، مالي"], correct: 0,
+          exp: "التصنيفات هي: حادث عام، حدث جسيم، حادث وشيك.", expEn: "The classifications are General, Sentinel and Near Miss." },
+        { qEn: "Why is it important to select correct category and severity?", q: "لماذا من المهم اختيار الفئة ودرجة الخطورة الصحيحة؟",
+          optsEn: ["To complete the report quickly", "To ensure accurate classification and analysis", "To blame staff", "To avoid details"],
+          opts: ["لإنهاء البلاغ بسرعة", "لضمان دقة التصنيف ودعم التحليل", "للوم الموظفين", "لتجنّب التفاصيل"], correct: 1,
+          exp: "الاختيار الصحيح يضمن دقة التصنيف ويدعم التحليل.", expEn: "The right choice ensures accurate classification and supports analysis." },
+        { qEn: "Which information regarding people affected should be identified?", q: "ما المعلومات التي يجب تحديدها بخصوص الأشخاص المتأثرين؟",
+          optsEn: ["Person affected and type of person involved", "Department manager only", "Reporting staff only", "No information required"],
+          opts: ["الشخص المتأثر ونوع الشخص المعني", "مدير القسم فقط", "الموظف المُبلّغ فقط", "لا يلزم أي معلومات"], correct: 0,
+          exp: "يجب تحديد الشخص المتأثر ونوعه (مريض، موظف، زائر...).", expEn: "Identify the person affected and their type (patient, staff, visitor...)." },
+        { qEn: "After entering details, what should the staff do?", q: "بعد إدخال التفاصيل، ماذا يجب أن يفعل الموظف؟",
+          optsEn: ["Close without saving", "Delete the report", "Save as draft or submit appropriately", "Leave it incomplete"],
+          opts: ["الإغلاق دون حفظ", "حذف البلاغ", "الحفظ كمسودة أو الإرسال حسب الحاجة", "تركه غير مكتمل"], correct: 2,
+          exp: "احفظ البلاغ كمسودة أو أرسله حسب الحاجة.", expEn: "Save the report as a draft or submit it as appropriate." }
+    ];
+
+    // ================= Interface translations =================
+    const I18N = {
+        ar: {
+            docTitle: "LMS System | منصة التعليم المستمر",
+            loginRequired: "أدخل الرقم الوظيفي ورقم الهاتف",
+            notRegistered: "هذا الرقم الوظيفي غير مسجل. يرجى التسجيل كموظف جديد أولاً.",
+            dbError: "تعذر الاتصال بقاعدة البيانات. حاول مرة أخرى.",
+            fillAll: "يرجى ملء جميع الحقول",
+            invalidId: "الرقم الوظيفي غير صالح",
+            invalidPhone: "يرجى إدخال رقم هاتف صحيح (8 أرقام على الأقل)",
+            alreadyRegistered: "هذا الرقم الوظيفي مسجل مسبقاً. يرجى تسجيل الدخول برقم الهاتف المسجل.",
+            registered: "تم التسجيل بنجاح! أهلاً بك.",
+            registerError: "حدث خطأ أثناء التسجيل. حاول مرة أخرى.",
+            phoneUpdated: "تم تحديث رقم الهاتف بنجاح",
+            phoneUpdateError: "حدث خطأ أثناء التحديث.",
+            greeting: "مرحباً، {name}",
+            noVideos: "لا توجد دورات متاحة حالياً",
+            noVideosSub: "ستظهر الدورات هنا فور إضافتها من الإدارة.",
+            statusPassed: "مجتاز", statusRetry: "يحتاج إعادة", statusNew: "لم يبدأ",
+            btnStart: "ابدأ التعلم", btnRetry: "أعد المشاهدة والاختبار", btnAgain: "مشاهدة مرة أخرى",
+            hasCert: "يتضمن شهادة", passMark: "النجاح", bestScore: "أفضل نتيجة",
+            answerAll: "يرجى الإجابة على جميع الأسئلة",
+            answered: "أجبت على {n} من {total}",
+            preResultTitle: "نتيجتك في التقييم القبلي",
+            preResultMsg: "هذه النتيجة تقيس معرفتك قبل المشاهدة. شاهد الفيديو الآن، ثم أجب على التقييم البعدي لقياس ما تعلمته.",
+            preNoScore: "شكراً لإجاباتك",
+            postSub: "أجب عن الأسئلة بعد مشاهدة الفيديو. تحتاج إلى {pass}% على الأقل للنجاح والحصول على الشهادة.",
+            passTitle: "أحسنت! لقد اجتزت الاختبار بنجاح",
+            failTitle: "لم تجتز الاختبار هذه المرة",
+            failMsg: "نتيجتك أقل من درجة النجاح المطلوبة ({pass}%). يرجى إعادة مشاهدة الفيديو ثم حل الاختبار مرة أخرى.",
+            reviewHint: "راجع إجاباتك والشرح في الأسفل.",
+            rewatch: "إعادة مشاهدة الفيديو",
+            backHome: "العودة للرئيسية",
+            before: "قبل المشاهدة", after: "بعد المشاهدة", change: "التغير",
+            congratsTitle: "مبروك!",
+            congratsCert: "لقد حصلت على شهادتك الإلكترونية",
+            congratsNoCert: "لقد أتممت هذه الدورة بنجاح",
+            yourScore: "نتيجتك",
+            viewCert: "عرض شهادتي",
+            close: "إغلاق",
+            correctAnswer: "الإجابة الصحيحة",
+            saveError: "تعذر حفظ النتيجة. تحقق من الاتصال وحاول مرة أخرى.",
+            viewCertBtn: "عرض الشهادة",
+            issuedOn: "تاريخ الإصدار: {date}",
+            themeDark: "الوضع الليلي", themeLight: "الوضع النهاري",
+            completed: "تم تسجيل إكمال الدورة بنجاح"
+        },
+        en: {
+            docTitle: "LMS System | Continuing Education Platform",
+            loginRequired: "Enter your employee ID and phone number",
+            notRegistered: "This employee ID is not registered. Please register as a new employee first.",
+            dbError: "Could not reach the database. Please try again.",
+            fillAll: "Please fill in all fields",
+            invalidId: "Invalid employee ID",
+            invalidPhone: "Please enter a valid phone number (at least 8 digits)",
+            alreadyRegistered: "This employee ID is already registered. Please sign in with the registered phone number.",
+            registered: "Registration complete. Welcome!",
+            registerError: "Something went wrong during registration. Please try again.",
+            phoneUpdated: "Phone number updated",
+            phoneUpdateError: "Something went wrong while updating.",
+            greeting: "Welcome, {name}",
+            noVideos: "No courses available yet",
+            noVideosSub: "Courses will appear here as soon as the administration adds them.",
+            statusPassed: "Passed", statusRetry: "Retake needed", statusNew: "Not started",
+            btnStart: "Start learning", btnRetry: "Rewatch and retake", btnAgain: "Watch again",
+            hasCert: "Includes certificate", passMark: "Pass", bestScore: "Best score",
+            answerAll: "Please answer all the questions",
+            answered: "{n} of {total} answered",
+            preResultTitle: "Your pre-assessment result",
+            preResultMsg: "This score reflects what you knew before watching. Watch the video now, then take the post-assessment to measure what you learned.",
+            preNoScore: "Thank you for your answers",
+            postSub: "Answer the questions after watching the video. You need at least {pass}% to pass and earn the certificate.",
+            passTitle: "Well done! You passed the assessment",
+            failTitle: "You didn't pass this time",
+            failMsg: "Your score is below the required pass mark ({pass}%). Please rewatch the video and take the assessment again.",
+            reviewHint: "Review your answers and the explanations below.",
+            rewatch: "Rewatch the video",
+            backHome: "Back to dashboard",
+            before: "Before", after: "After", change: "Change",
+            congratsTitle: "Congratulations!",
+            congratsCert: "You have earned your e-certificate",
+            congratsNoCert: "You have successfully completed this course",
+            yourScore: "Your score",
+            viewCert: "View my certificate",
+            close: "Close",
+            correctAnswer: "Correct answer",
+            saveError: "Couldn't save your result. Check your connection and try again.",
+            viewCertBtn: "View certificate",
+            issuedOn: "Issued on {date}",
+            themeDark: "Night mode", themeLight: "Day mode",
+            completed: "Course completion recorded"
+        }
+    };
+    function t(key, vars = {}) {
+        let s = (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.ar[key] ?? key;
+        for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+        return s;
+    }
+
+    // ================= UI helpers =================
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg, type = 'info') {
+        const el = document.createElement('div');
+        el.className = 'toast toast-' + type;
+        const icon = { info: 'circle-info', success: 'circle-check', error: 'circle-exclamation' }[type] || 'circle-info';
+        el.innerHTML = `<i class="fa-solid fa-${icon}"></i><span></span>`;
+        el.querySelector('span').textContent = msg;
+        $('toastStack').appendChild(el);
+        setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4000);
+    }
+
+    // ================= Theme (day / night) =================
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('lmsTheme', theme);
+        document.querySelectorAll('.js-theme').forEach(b => {
+            b.querySelector('i').className = 'fa-solid ' + (theme === 'dark' ? 'fa-sun' : 'fa-moon');
+            b.title = theme === 'dark' ? t('themeLight') : t('themeDark');
+        });
+    }
+    window.toggleTheme = function () {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    };
+
+    // ================= Language =================
+    function applyLanguage() {
+        const html = document.documentElement;
+        html.lang = currentLang;
+        html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        localStorage.setItem('lmsLang', currentLang);
+        document.title = t('docTitle');
+        document.querySelectorAll('.js-lang span').forEach(s => s.textContent = currentLang === 'ar' ? 'English' : 'عربي');
+        document.querySelectorAll('[data-ar]').forEach(el => el.textContent = el.getAttribute('data-' + currentLang));
+        document.querySelectorAll('[data-ar-placeholder]').forEach(el => el.placeholder = el.getAttribute('data-' + currentLang + '-placeholder'));
+        applyTheme(html.getAttribute('data-theme') || 'dark');
+        if (currentEmployee && dashboardLoaded) { renderEmployeeDashboard(); checkCertificateEligibility(true); }
+        if (flow) renderFlow(true);
+        if (lastCongrats && !$('congratsModal').classList.contains('hidden')) renderCongrats(false);
+    }
+    window.toggleLanguage = function () {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        applyLanguage();
+    };
+
+    // ================= Auth & Login =================
+    const SESSION_KEY = 'lmsEmployeeId';
+
+    window.switchLoginTab = function (tab) {
+        $('segEmp').classList.toggle('active', tab === 'emp');
+        $('segAdmin').classList.toggle('active', tab === 'admin');
+        $('loginEmpPane').classList.toggle('hidden', tab !== 'emp');
+        $('loginAdminPane').classList.toggle('hidden', tab !== 'admin');
+        $('loginError').style.display = 'none';
+    };
+
+    function showAppChrome() {
+        $('loginView').classList.add('hidden');
+        $('loginControls').classList.add('hidden');
+        $('mainNavbar').classList.remove('hidden');
+    }
+
+    function enterEmployeeView(empId, data) {
+        currentEmployee = { id: empId, ...data };
+        localStorage.setItem(SESSION_KEY, empId);
+        showAppChrome();
+        $('navUserName').textContent = currentEmployee.name;
+        $('empNameDisplay').textContent = currentEmployee.name;
+        $('empAvatar').textContent = (currentEmployee.name || '?').trim().charAt(0);
+        $('empDeptDisplay').textContent = `${currentEmployee.institution || ''} - ${currentEmployee.dept || ''}`;
+        $('employeeView').classList.remove('hidden');
+        loadEmployeeDashboard();
+    }
+
+    window.loginEmployee = async function () {
+        const empId = $('loginEmpId').value.trim();
+        const phone = $('loginPhone').value.trim();
+        $('loginError').style.display = 'none';
+        if (!empId || !phone) return toast(t('loginRequired'), 'error');
+        try {
+            const empDoc = await getDoc(doc(db, "employees", empId));
+            if (empDoc.exists() && phone === empDoc.data().phone) {
+                enterEmployeeView(empId, empDoc.data());
+            } else if (!empDoc.exists()) {
+                toast(t('notRegistered'), 'info');
+                showRegisterModal();
+                $('regEmpId').value = empId;
+                $('regPhone').value = phone;
+            } else { $('loginError').style.display = 'block'; }
+        } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
+    };
+
+    // استعادة جلسة الموظف تلقائياً بعد إعادة فتح الصفحة
+    ;(async function restoreEmployeeSession() {
+        const savedId = localStorage.getItem(SESSION_KEY);
+        if (!savedId) return;
+        try {
+            const empDoc = await getDoc(doc(db, "employees", savedId));
+            if (empDoc.exists()) enterEmployeeView(savedId, empDoc.data());
+            else localStorage.removeItem(SESSION_KEY);
+        } catch (e) { console.error(e); }
+    })();
+
+    window.loginAdmin = async function () {
+        try {
+            await signInWithEmailAndPassword(auth, $('adminEmail').value, $('adminPass').value);
+            if (currentLang !== 'ar') { currentLang = 'ar'; applyLanguage(); }
+            document.body.classList.add('is-admin');
+            showAppChrome();
+            $('navUserName').textContent = "مدير النظام";
+            $('adminView').classList.remove('hidden');
+            loadAdminDashboard();
+        } catch (error) { $('loginError').style.display = 'block'; }
+    };
+
+    window.logout = async function () { localStorage.removeItem(SESSION_KEY); try { await signOut(auth); } catch (e) {} location.reload(); };
+    window.showRegisterModal = function () { $('registerModal').classList.remove('hidden'); };
+    window.registerNewEmployee = async function () {
+        const name = $('regName').value.trim();
+        const empId = $('regEmpId').value.trim();
+        const phone = $('regPhone').value.trim();
+        const dept = $('regDept').value;
+        if (!name || !empId || !phone || !dept) return toast(t('fillAll'), 'error');
+        if (empId.includes('/')) return toast(t('invalidId'), 'error');
+        if (phone.length < 8) return toast(t('invalidPhone'), 'error');
+        try {
+            const existing = await getDoc(doc(db, "employees", empId));
+            if (existing.exists()) {
+                toast(t('alreadyRegistered'), 'info');
+                $('registerModal').classList.add('hidden');
+                $('loginEmpId').value = empId;
+                return;
+            }
+            const data = { name, institution: "مستشفى بدية", dept, phone, registeredAt: new Date().toISOString() };
+            await setDoc(doc(db, "employees", empId), data);
+            $('registerModal').classList.add('hidden');
+            toast(t('registered'), 'success');
+            enterEmployeeView(empId, data);
+        } catch (e) { console.error(e); toast(t('registerError'), 'error'); }
+    };
+
+    ['loginEmpId', 'loginPhone'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') loginEmployee(); }));
+    ['adminEmail', 'adminPass'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') loginAdmin(); }));
+
+    // --- Phone Update ---
+    window.showUpdatePhoneModal = function () {
+        $('updatePhoneModal').classList.remove('hidden');
+        $('newPhoneInput').value = '';
+        $('phoneError').style.display = 'none';
+    };
+    window.saveNewPhoneNumber = async function () {
+        const newPhone = $('newPhoneInput').value.trim();
+        if (!newPhone || newPhone.length < 8) {
+            $('phoneError').style.display = 'block';
+            $('phoneError').textContent = t('invalidPhone');
+            return;
+        }
+        try {
+            await updateDoc(doc(db, "employees", currentEmployee.id), { phone: newPhone });
+            currentEmployee.phone = newPhone;
+            toast(t('phoneUpdated'), 'success');
+            $('updatePhoneModal').classList.add('hidden');
+        } catch (e) { console.error(e); toast(t('phoneUpdateError'), 'error'); }
+    };
+
+    // ================= Quiz data helpers =================
+    let surveyDefaults = { pre: PRE_DEFAULT, post: POST_DEFAULT };
+
+    const stripNum = s => String(s || '').replace(/^\s*(Q\s*)?\d+\s*[.\-)]\s*/i, '').trim();
+    const stripLetter = s => String(s || '').replace(/^\s*[A-Ha-h][.)]\s+/, '').trim();
+
+    // تحويل الأسئلة القديمة (عربي فقط أو "English | عربي") إلى أسئلة ثنائية اللغة
+    function upgradeQuestion(q, kind) {
+        if (!q || typeof q !== 'object' || q.qEn) return q;
+        const raw = stripNum(q.q);
+        let ar = raw, en = '';
+        if (raw.includes(' | ')) { const parts = raw.split(' | '); en = parts[0].trim(); ar = parts.slice(1).join(' | ').trim(); }
+        const defs = kind === 'pre' ? PRE_DEFAULT : POST_DEFAULT;
+        const match = defs.find(d => (en && d.qEn === en) || d.q === ar);
+        if (match) return clone(match);
+        if (en) return { ...q, q: ar, qEn: en, opts: (q.opts || []).map(stripLetter), optsEn: (q.opts || []).map(stripLetter) };
+        return { ...q, q: raw };
+    }
+    const upgradeList = (list, kind) => (Array.isArray(list) ? list : []).map(q => upgradeQuestion(q, kind));
+
+    async function loadSurveyDefaults() {
+        try {
+            const snap = await getDoc(doc(db, "settings", "surveyDefaults"));
+            if (snap.exists()) {
+                const d = snap.data();
+                surveyDefaults = {
+                    pre: Array.isArray(d.pre) ? upgradeList(d.pre, 'pre') : PRE_DEFAULT,
+                    post: Array.isArray(d.post) ? upgradeList(d.post, 'post') : POST_DEFAULT
+                };
+            }
+        } catch (e) { console.warn("Using built-in default surveys", e); }
+    }
+
+    function getVideoQuiz(vid, kind) {
+        if (vid[kind + 'Enabled'] === false) return [];
+        const custom = vid[kind + 'Quiz'];
+        return upgradeList(Array.isArray(custom) ? custom : surveyDefaults[kind], kind);
+    }
+    function getVideoCert(vid) {
+        if (vid.certificate === undefined) return { enabled: true, title: vid.title, template: DEFAULT_CERT_TEMPLATE };
+        if (!vid.certificate || vid.certificate.enabled === false) return null;
+        return { title: vid.certificate.title || vid.title, template: vid.certificate.template || DEFAULT_CERT_TEMPLATE, enabled: true };
+    }
+    function getPassPercent(vid) {
+        const p = Number(vid && vid.passPercent);
+        return p > 0 && p <= 100 ? p : PASS_DEFAULT;
+    }
+    const isScored = (q) => Array.isArray(q.correct) ? q.correct.length > 0 : (typeof q.correct === 'number' && q.correct >= 0);
+    const scoredCount = (list) => list.filter(isScored).length;
+    const pct = (score, total) => total ? Math.round((score / total) * 100) : 100;
+
+    // نص السؤال وخياراته حسب اللغة الحالية (مع الرجوع للغة الأخرى إن لم تتوفر)
+    function qText(q) { return currentLang === 'en' ? (q.qEn || q.q || '') : (q.q || q.qEn || ''); }
+    function qOpts(q) {
+        const ar = q.opts || [], en = q.optsEn || [];
+        const n = Math.max(ar.length, en.length);
+        return Array.from({ length: n }, (_, j) => stripLetter(currentLang === 'en' ? (en[j] || ar[j]) : (ar[j] || en[j])));
+    }
+    function qExp(q) { return currentLang === 'en' ? (q.expEn || q.exp || '') : (q.exp || q.expEn || ''); }
+    const letters = () => currentLang === 'ar' ? ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح'] : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+    function renderQuizHtml(list, prefix) {
+        const L = letters();
+        return list.map((q, i) => {
+            const type = q.type === 'multiple' ? 'checkbox' : 'radio';
+            const opts = qOpts(q).map((o, j) => `
+                <label class="opt"><input type="${type}" name="${prefix}${i}" value="${j}"><span class="opt-key">${L[j] || j + 1}</span><span class="opt-text">${escapeHtml(o)}</span><i class="fa-solid opt-mark"></i></label>`).join('');
+            return `<fieldset class="q-card" id="${prefix}card${i}" style="--d:${i}">
+                <legend class="q-head" style="float:left;width:100%;"><span class="q-num">${i + 1}</span><span>${escapeHtml(qText(q))}</span></legend>
+                <div class="q-opts" style="clear:both;">${opts}</div>
+                <div class="q-exp hidden" id="${prefix}exp${i}"></div>
+            </fieldset>`;
+        }).join('');
+    }
+
+    function updateQuizProgress(formId) {
+        const form = $(formId);
+        const cards = form.querySelectorAll('.q-card');
+        let answered = 0;
+        cards.forEach(c => { if (c.querySelector('input:checked')) { answered++; c.classList.remove('missing'); } });
+        const countEl = $(formId + 'Count'), barEl = $(formId + 'Bar');
+        if (countEl) countEl.textContent = t('answered', { n: answered, total: cards.length });
+        if (barEl) barEl.style.width = (cards.length ? (answered / cards.length) * 100 : 0) + '%';
+    }
+
+    function renderQuizInto(formId, list, prefix, keepAnswers) {
+        const form = $(formId);
+        const saved = keepAnswers ? Array.from(form.querySelectorAll('input:checked')).map(i => [i.name, i.value]) : [];
+        form.innerHTML = renderQuizHtml(list, prefix);
+        saved.forEach(([n, v]) => { const el = form.querySelector(`input[name="${n}"][value="${v}"]`); if (el) el.checked = true; });
+        updateQuizProgress(formId);
+    }
+    ['preQuizForm', 'postQuizForm'].forEach(id => $(id).addEventListener('change', () => updateQuizProgress(id)));
+
+    // يحسب الدرجة، أو يعيد null ويبرز الأسئلة غير المجابة
+    function gradeQuiz(list, prefix) {
+        let score = 0, missing = [];
+        list.forEach((q, i) => {
+            const checked = Array.from(document.querySelectorAll(`input[name="${prefix}${i}"]:checked`)).map(el => parseInt(el.value));
+            if (checked.length === 0) { missing.push(i); return; }
+            if (!isScored(q)) return;
+            if (Array.isArray(q.correct)) {
+                if (checked.length === q.correct.length && checked.every(v => q.correct.includes(v))) score++;
+            } else if (checked[0] === q.correct) score++;
+        });
+        if (missing.length) {
+            missing.forEach(i => $(prefix + 'card' + i).classList.add('missing'));
+            $(prefix + 'card' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return null;
+        }
+        return { score, total: scoredCount(list) };
+    }
+
+    // إظهار الإجابات الصحيحة والشرح بعد النجاح
+    function applyReview(list, prefix) {
+        const L = letters();
+        list.forEach((q, i) => {
+            const card = $(prefix + 'card' + i);
+            if (!card) return;
+            card.classList.add('reviewed');
+            card.querySelectorAll('input').forEach(el => el.disabled = true);
+            if (!isScored(q)) return;
+            const correct = Array.isArray(q.correct) ? q.correct : [q.correct];
+            card.querySelectorAll('.opt').forEach((lab, j) => {
+                const input = lab.querySelector('input');
+                const mark = lab.querySelector('.opt-mark');
+                if (correct.includes(j)) { lab.classList.add('is-correct'); mark.classList.add('fa-check'); }
+                else if (input.checked) { lab.classList.add('is-wrong'); mark.classList.add('fa-xmark'); }
+            });
+            const opts = qOpts(q);
+            const exp = qExp(q);
+            const box = $(prefix + 'exp' + i);
+            box.innerHTML = `<strong>${t('correctAnswer')}:</strong> ${correct.map(j => `${L[j] || j + 1}. ${escapeHtml(opts[j] || '')}`).join(currentLang === 'ar' ? '، ' : ', ')}${exp ? `<br>${escapeHtml(exp)}` : ''}`;
+            box.classList.remove('hidden');
+        });
+    }
+
+    function scoreRing(score, total, tone) {
+        const p = pct(score, total);
+        return `<div class="score-ring tone-${tone}" style="--p:${p}"><div><strong>${score}/${total}</strong><span>${p}%</span></div></div>`;
+    }
+
+    // ================= Results helpers =================
+    function resultPassed(r, vid) {
+        if (typeof r.passed === 'boolean') return r.passed;
+        if (!r.completed) return false;
+        if (!vid) return true;
+        const total = scoredCount(getVideoQuiz(vid, 'post'));
+        if (!total) return true;
+        return pct(Number(r.score) || 0, total) >= getPassPercent(vid);
+    }
+    function resultPercent(r, vid) {
+        if (typeof r.percent === 'number') return r.percent;
+        const total = typeof r.total === 'number' ? r.total : scoredCount(getVideoQuiz(vid, 'post'));
+        return pct(Number(r.score) || 0, total);
+    }
+    const videoResults = (vid) => employeeResults.filter(r => r.videoId === vid.id);
+    const videoPassed = (vid) => videoResults(vid).some(r => resultPassed(r, vid));
+
+    // ================= Employee Dashboard =================
+    async function loadEmployeeDashboard() {
+        await loadSurveyDefaults();
+        try {
+            const snapshot = await getDocs(collection(db, "videos"));
+            allVideos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            const resSnapshot = await getDocs(query(collection(db, "results"), where("empId", "==", currentEmployee.id)));
+            employeeResults = resSnapshot.docs.map(d => d.data());
+        } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
+        dashboardLoaded = true;
+        renderEmployeeDashboard();
+        checkCertificateEligibility(true);
+    }
+
+    function renderEmployeeDashboard() {
+        $('empGreeting').textContent = t('greeting', { name: (currentEmployee.name || '').split(' ')[0] });
+        const passedCount = allVideos.filter(videoPassed).length;
+        $('statPassed').textContent = `${passedCount}/${allVideos.length}`;
+        $('statCerts').textContent = getEarnedCertificates().length;
+        $('statProgress').textContent = (allVideos.length ? Math.round(passedCount / allVideos.length * 100) : 0) + '%';
+
+        const grid = $('videosGrid');
+        if (allVideos.length === 0) {
+            grid.innerHTML = `<div class="glass-card empty-state" style="grid-column:1/-1;"><div class="ico"><i class="fa-solid fa-photo-film"></i></div><h3>${t('noVideos')}</h3><p>${t('noVideosSub')}</p></div>`;
+            return;
+        }
+        const arrow = currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+        grid.innerHTML = allVideos.map((vid, i) => {
+            const results = videoResults(vid);
+            const passed = videoPassed(vid);
+            const state = passed ? 'passed' : (results.length ? 'retry' : 'new');
+            const best = results.length ? Math.max(...results.map(r => resultPercent(r, vid))) : null;
+            const chip = { passed: ['passed', 'fa-circle-check', t('statusPassed')], retry: ['retry', 'fa-rotate', t('statusRetry')], new: ['', 'fa-circle', t('statusNew')] }[state];
+            const btnLabel = { passed: t('btnAgain'), retry: t('btnRetry'), new: t('btnStart') }[state];
+            const hasCert = !!getVideoCert(vid);
+            return `
+            <article class="video-card glass-card is-${state}" style="--i:${i}" onclick="openVideo('${vid.id}')">
+                <div class="vc-top">
+                    <span class="vc-index">${String(i + 1).padStart(2, '0')}</span>
+                    <span class="status-chip ${chip[0]}"><i class="fa-solid ${chip[1]}"></i> ${chip[2]}</span>
+                </div>
+                <h3>${escapeHtml(vid.title)}</h3>
+                <div class="vc-meta">
+                    ${hasCert ? `<span class="tag tag-amber"><i class="fa-solid fa-award"></i> ${t('hasCert')}</span>` : ''}
+                    <span class="tag"><i class="fa-solid fa-bullseye"></i> ${t('passMark')} ${getPassPercent(vid)}%</span>
+                </div>
+                ${best !== null ? `<div class="vc-score"><div class="meter"><i style="width:${best}%"></i></div><span>${t('bestScore')}: ${best}%</span></div>` : ''}
+                <button class="btn ${passed ? 'btn-ghost' : 'btn-primary'} btn-block">${btnLabel} <i class="fa-solid ${arrow}"></i></button>
+            </article>`;
+        }).join('');
+    }
+
+    window.showEmployeeTab = function (tab) {
+        ['videos', 'certificate'].forEach(x => $('empTab-' + x).classList.toggle('hidden', x !== tab));
+        document.querySelectorAll('#empMenu li[data-tab]').forEach(li => li.classList.toggle('active', li.dataset.tab === tab));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ================= Learning flow =================
+    const STEP_INDEX = { pre: 0, preResult: 0, video: 1, post: 2, postResult: 3 };
+    const SECTIONS = ['preQuizSection', 'preResultSection', 'videoSection', 'postResultSection', 'postQuizSection'];
+
+function setFrames(restart) {
+    // دالة مساعدة لتحويل روابط جوجل درايف إلى روابط تضمين
+    const getEmbedUrl = (url) => {
+        if (!url) return '';
+        // التحقق مما إذا كان الرابط من جوجل درايف
+        if (url.includes('drive.google.com')) {
+            // استخراج معرف الملف (File ID) من الرابط
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://drive.google.com/file/d/${match[1]}/preview`;
+            }
+        }
+        return url;
+    };
+
+    ['arVid1', 'arVid2', 'enVid1', 'enVid2'].forEach(id => {
+        const rawUrl = currentVideo[id] || '';
+        const embedUrl = getEmbedUrl(rawUrl);
+        const f = $(id);
+        const box = f.closest('.video-frame-box');
+        
+        // إذا لم يكن هناك رابط، أخفِ الإطار
+        if (!embedUrl) {
+            box.classList.add('hidden');
+            f.src = '';
+            return;
+        }
+
+        // تحديث الرابط فقط إذا تغير أو طلب إعادة التشغيل
+        if (restart || f.getAttribute('src') !== embedUrl) {
+            f.src = embedUrl;
+        }
+        box.classList.remove('hidden');
+    });
+
+    const hasAr = !!(currentVideo.arVid1 || currentVideo.arVid2);
+    const hasEn = !!(currentVideo.enVid1 || currentVideo.enVid2);
+    
+    // التحكم في عرض الأعمدة بناءً على عدد الفيديوهات
+    $('videoGridAr').classList.toggle('single', !(currentVideo.arVid1 && currentVideo.arVid2));
+    $('videoGridEn').classList.toggle('single', !(currentVideo.enVid1 && currentVideo.enVid2));
+    
+    // إخفاء أزرار التبويب إذا لم تكن هناك فيديوهات لتلك اللغة
+    $('btn-ar').classList.toggle('hidden', !hasAr);
+    $('btn-en').classList.toggle('hidden', !hasEn);
+    
+    // التبديل التلقائي للغة المناسبة
+    switchVideoLang(currentLang === 'en' ? (hasEn ? 'en' : 'ar') : (hasAr ? 'ar' : 'en'));
+}
+    window.openVideo = function (videoId) {
+        currentVideo = allVideos.find(v => v.id === videoId);
+        if (!currentVideo) return;
+        const preList = getVideoQuiz(currentVideo, 'pre');
+        const postList = getVideoQuiz(currentVideo, 'post');
+        // إذا سبق للموظف حل التقييم القبلي لهذا الفيديو، لا يُطلب منه مرة أخرى
+        const prior = employeeResults.find(r => r.videoId === videoId && r.preScore !== null && r.preScore !== undefined);
+        flow = { step: 'pre', preList, postList, preResult: null, postResult: null };
+        if (prior) flow.preResult = { score: prior.preScore, total: typeof prior.preTotal === 'number' ? prior.preTotal : scoredCount(preList) };
+
+        $('playingVideoTitle').textContent = currentVideo.title;
+        $('preQuizForm').innerHTML = '';
+        $('postQuizForm').innerHTML = '';
+        setFrames(true);
+        $('videoModal').classList.remove('hidden');
+        document.body.classList.add('no-scroll');
+        goStep(preList.length === 0 || prior ? 'video' : 'pre');
+    };
+
+    window.goStep = function (step, keepAnswers = false) {
+        flow.step = step;
+        const show = { pre: ['preQuizSection'], preResult: ['preResultSection'], video: ['videoSection'], post: ['postQuizSection'], postResult: ['postResultSection'] }[step].slice();
+        const reviewing = step === 'postResult' && flow.postResult && flow.postResult.passed && flow.postList.length > 0;
+        if (reviewing) show.push('postQuizSection');
+        SECTIONS.forEach(id => $(id).classList.toggle('hidden', !show.includes(id)));
+        $('submitPostBtn').classList.toggle('hidden', step !== 'post');
+        $('postQuizHeader').classList.toggle('hidden', step !== 'post');
+        $('postReviewHeader').classList.toggle('hidden', !reviewing);
+
+        const idx = STEP_INDEX[step];
+        document.querySelectorAll('#flowStepper li').forEach((li, i) => {
+            const done = i < idx || (step === 'preResult' && i === 0) || (step === 'postResult' && flow.postResult && flow.postResult.passed && i === 3);
+            li.classList.toggle('done', done);
+            li.classList.toggle('current', i === idx && !done);
+        });
+        renderFlow(keepAnswers);
+        document.querySelector('#videoModal .modal-content').scrollTop = 0;
+    };
+
+    function renderFlow(keepAnswers) {
+        if (!flow) return;
+        const s = flow.step;
+        if (s === 'pre') renderQuizInto('preQuizForm', flow.preList, 'preQ', keepAnswers);
+        if (s === 'preResult') renderPreResult();
+        if (s === 'post') {
+            $('postQuizSub').textContent = t('postSub', { pass: getPassPercent(currentVideo) });
+            renderQuizInto('postQuizForm', flow.postList, 'postQ', keepAnswers);
+        }
+        if (s === 'postResult') {
+            renderPostResult();
+            if (flow.postResult.passed && flow.postList.length) {
+                renderQuizInto('postQuizForm', flow.postList, 'postQ', true);
+                applyReview(flow.postList, 'postQ');
+            }
+        }
+    }
+
+    function renderPreResult() {
+        const r = flow.preResult;
+        $('preResultBody').innerHTML = r.total
+            ? `${scoreRing(r.score, r.total, 'accent')}<h3>${t('preResultTitle')}</h3><p class="muted">${t('preResultMsg')}</p>`
+            : `<div class="result-icon"><i class="fa-solid fa-circle-check"></i></div><h3>${t('preNoScore')}</h3><p class="muted">${t('preResultMsg')}</p>`;
+    }
+
+    function renderPostResult() {
+        const r = flow.postResult;
+        const pre = flow.preResult;
+        let html = r.total ? scoreRing(r.score, r.total, r.passed ? 'success' : 'danger')
+            : `<div class="result-icon"><i class="fa-solid fa-circle-check"></i></div>`;
+        html += `<p class="eyebrow">${t('yourScore')}</p><h3 class="${r.passed ? 'txt-success' : 'txt-danger'}">${r.passed ? t('passTitle') : t('failTitle')}</h3>`;
+        if (!r.passed) html += `<div class="notice"><i class="fa-solid fa-rotate"></i><span>${t('failMsg', { pass: r.pass })}</span></div>`;
+        else if (flow.postList.length) html += `<p class="muted">${t('reviewHint')}</p>`;
+        if (pre && pre.total && r.total) {
+            const a = pct(pre.score, pre.total), b = r.percent, d = b - a;
+            html += `<div class="compare">
+                <div><small>${t('before')}</small><b>${a}%</b></div>
+                <div><small>${t('after')}</small><b>${b}%</b></div>
+                <div><small>${t('change')}</small><b class="${d >= 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d}%</b></div></div>`;
+        }
+        const hasCert = !!getVideoCert(currentVideo);
+        html += `<div class="btn-row">` + (r.passed
+            ? `${hasCert ? `<button class="btn btn-primary" onclick="goToCertificate('${currentVideo.id}')"><i class="fa-solid fa-award"></i> ${t('viewCert')}</button>` : ''}<button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`
+            : `<button class="btn btn-warning btn-lg" onclick="retryVideo()"><i class="fa-solid fa-rotate-left"></i> ${t('rewatch')}</button><button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`) + `</div>`;
+        $('postResultBody').innerHTML = html;
+    }
+
+    window.closeVideoModal = async function () {
+        $('videoModal').classList.add('hidden');
+        document.body.classList.remove('no-scroll');
+        ['arVid1', 'arVid2', 'enVid1', 'enVid2'].forEach(id => $(id).src = "");
+        flow = null;
+        await loadEmployeeDashboard();
+    };
+
+    window.submitPreQuiz = function () {
+        const g = gradeQuiz(flow.preList, 'preQ');
+        if (!g) return toast(t('answerAll'), 'error');
+        flow.preResult = g;
+        goStep('preResult');
+    };
+
+    window.switchVideoLang = function (lang) {
+        $('btn-ar').classList.toggle('active', lang === 'ar');
+        $('btn-en').classList.toggle('active', lang === 'en');
+        $('videoGridAr').classList.toggle('hidden', lang !== 'ar');
+        $('videoGridEn').classList.toggle('hidden', lang !== 'en');
+    };
+
+    window.retryVideo = function () {
+        flow.postResult = null;
+        setFrames(true);
+        goStep('video');
+    };
+
+    window.finishVideo = async function () {
+        if (flow.postList.length === 0) {
+            flow.postResult = { score: 0, total: 0, percent: 100, passed: true, pass: getPassPercent(currentVideo) };
+            await saveResult();
+            goStep('postResult');
+            showCongrats();
+            return;
+        }
+        goStep('post');
+    };
+
+    window.submitPostQuiz = async function () {
+        const g = gradeQuiz(flow.postList, 'postQ');
+        if (!g) return toast(t('answerAll'), 'error');
+        const pass = getPassPercent(currentVideo);
+        const percent = pct(g.score, g.total);
+        flow.postResult = { ...g, percent, pass, passed: percent >= pass };
+        const btn = $('submitPostBtn');
+        btn.disabled = true;
+        await saveResult();
+        btn.disabled = false;
+        goStep('postResult', true);
+        if (flow.postResult.passed) showCongrats();
+    };
+
+    async function saveResult() {
+        const r = flow.postResult;
+        const rec = {
+            empId: currentEmployee.id, empName: currentEmployee.name,
+            institution: currentEmployee.institution || '', dept: currentEmployee.dept || '',
+            videoId: currentVideo.id, videoTitle: currentVideo.title,
+            preScore: flow.preResult ? flow.preResult.score : null,
+            preTotal: flow.preResult ? flow.preResult.total : null,
+            score: r.score, total: r.total, percent: r.percent, passPercent: r.pass,
+            passed: r.passed, completed: r.passed,
+            attempt: employeeResults.filter(x => x.videoId === currentVideo.id).length + 1,
+            lang: currentLang, timestamp: new Date().toISOString()
+        };
+        try { await addDoc(collection(db, "results"), rec); }
+        catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        employeeResults.push(rec);
+    }
+
+    // ================= Congratulations popup =================
+    function showCongrats() {
+        lastCongrats = { videoId: currentVideo.id, title: currentVideo.title, hasCert: !!getVideoCert(currentVideo), result: { ...flow.postResult } };
+        renderCongrats(true);
+        $('congratsModal').classList.remove('hidden');
+    }
+    function renderCongrats(withConfetti) {
+        const c = lastCongrats;
+        $('congratsBody').innerHTML = `
+            <div class="medal"><i class="fa-solid ${c.hasCert ? 'fa-award' : 'fa-trophy'}"></i></div>
+            <p class="eyebrow">${escapeHtml(c.title)}</p>
+            <h2>${t('congratsTitle')}</h2>
+            <p class="congrats-lead">${c.hasCert ? t('congratsCert') : t('congratsNoCert')}</p>
+            ${c.result.total ? `<div class="congrats-score"><span>${t('yourScore')}</span><strong>${c.result.score}/${c.result.total}</strong><span>${c.result.percent}%</span></div>` : ''}
+            <div class="btn-row">
+                ${c.hasCert ? `<button class="btn btn-primary btn-lg" onclick="goToCertificate('${c.videoId}')"><i class="fa-solid fa-award"></i> ${t('viewCert')}</button>` : ''}
+                <button class="btn btn-ghost" onclick="closeCongrats()">${t('close')}</button>
+            </div>`;
+        if (withConfetti) launchConfetti();
+    }
+    function launchConfetti() {
+        const box = $('confetti');
+        box.innerHTML = '';
+        const colors = ['var(--accent)', 'var(--amber)', 'var(--success)', '#e9799f', '#7aa9ff', '#f6c56b'];
+        for (let i = 0; i < 70; i++) {
+            const s = document.createElement('i');
+            s.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}%;--d:${(Math.random() * 1.1).toFixed(2)}s;--r:${Math.floor(Math.random() * 360)}deg;--c:${colors[i % colors.length]};--dur:${(2.3 + Math.random() * 1.7).toFixed(2)}s`;
+            box.appendChild(s);
+        }
+    }
+    window.closeCongrats = function () { $('congratsModal').classList.add('hidden'); };
+
+    window.goToCertificate = async function (videoId) {
+        closeCongrats();
+        if (!$('videoModal').classList.contains('hidden')) await closeVideoModal();
+        showEmployeeTab('certificate');
+        if (currentEmployee.certNameEn) showCertificate(videoId);
+        else { pendingCertId = videoId; $('certificateEnglishName').focus(); }
+    };
+
+    // ================= Certificates (only for those who passed) =================
+    let pendingCertId = null;
+    function getEarnedCertificates() {
+        return allVideos.map(vid => {
+            const cert = getVideoCert(vid);
+            if (!cert) return null;
+            const passes = employeeResults.filter(r => r.videoId === vid.id && resultPassed(r, vid))
+                .sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+            if (passes.length === 0) return null;
+            return { videoId: vid.id, ...cert, issuedAt: passes[0].timestamp };
+        }).filter(Boolean);
+    }
+    const fmtDate = (iso) => { const d = iso ? new Date(iso) : new Date(); return (isNaN(d) ? new Date() : d).toLocaleDateString('en-GB'); };
+
+    function checkCertificateEligibility(keepShown = false) {
+        const earned = getEarnedCertificates();
+        const nameForm = $('certificateNameForm');
+        const listWrap = $('certListWrap');
+        if (!keepShown || !earned.some(c => c.videoId === shownCertId)) { $('certificateArea').classList.add('hidden'); shownCertId = null; }
+
+        if (earned.length === 0) {
+            nameForm.classList.add('hidden');
+            listWrap.classList.add('hidden');
+            $('certMessage').classList.remove('hidden');
+            return;
+        }
+        $('certMessage').classList.add('hidden');
+        if (!currentEmployee.certNameEn) {
+            nameForm.classList.remove('hidden');
+            listWrap.classList.add('hidden');
+            return;
+        }
+        nameForm.classList.add('hidden');
+        listWrap.classList.remove('hidden');
+        $('certNameShown').textContent = currentEmployee.certNameEn;
+        $('certList').innerHTML = earned.map(c => `
+            <div class="glass-card cert-item">
+                <div class="ci-title"><span class="ci-ico"><i class="fa-solid fa-award"></i></span><div>${escapeHtml(c.title)}<small>${t('issuedOn', { date: fmtDate(c.issuedAt) })}</small></div></div>
+                <button class="btn btn-primary btn-sm" onclick="showCertificate('${c.videoId}')"><i class="fa-solid fa-eye"></i> ${t('viewCertBtn')}</button>
+            </div>`).join('');
+    }
+
+    window.showCertificate = function (videoId) {
+        const c = getEarnedCertificates().find(x => x.videoId === videoId);
+        if (!c || !currentEmployee.certNameEn) return;
+        shownCertId = videoId;
+        $('certTemplateImg').src = c.template;
+        $('certName').textContent = currentEmployee.certNameEn;
+        $('certDate').textContent = fmtDate(c.issuedAt);
+        $('certificateArea').classList.remove('hidden');
+        $('certificateArea').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.submitCertificateName = async function () {
+        const englishName = $('certificateEnglishName').value.trim();
+        if (!englishName) {
+            $('certificateNameError').style.display = 'block';
+            $('certificateNameError').textContent = "Please enter your name.";
+            return;
+        }
+        $('certificateNameError').style.display = 'none';
+        currentEmployee.certNameEn = englishName;
+        try { await updateDoc(doc(db, "employees", currentEmployee.id), { certNameEn: englishName }); }
+        catch (e) { console.error(e); }
+        checkCertificateEligibility();
+        const earned = getEarnedCertificates();
+        const target = earned.find(c => c.videoId === pendingCertId) || earned[earned.length - 1];
+        pendingCertId = null;
+        if (target) showCertificate(target.videoId);
+    };
+
+    // ================= Admin =================
+    let adminVideos = [];
+    function loadAdminDashboard() { loadAdminVideos(); loadAdminStats(); }
+    window.showAdminTab = function (tab) {
+        ['stats', 'manageVideos', 'surveys', 'employees'].forEach(x => $('adminTab-' + x).classList.add('hidden'));
+        $('adminTab-' + tab).classList.remove('hidden');
+        if (tab === 'employees') loadAdminEmployees();
+        document.querySelectorAll('#adminView .sidebar-menu li').forEach(li => li.classList.toggle('active', (li.getAttribute('onclick') || '').includes(`'${tab}'`)));
+    };
+
+    async function loadAdminVideos() {
+        await loadSurveyDefaults();
+        const snapshot = await getDocs(collection(db, "videos"));
+        adminVideos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const tbody = $('adminVideosList');
+        const sBody = $('adminSurveysList');
+        const onOff = (on, label) => `<span class="tag ${on ? 'tag-on' : 'tag-off'}">${label}</span>`;
+        const editBtn = (id) => `<button class="btn btn-primary btn-sm" onclick="openSurveyEditor('${id}')"><i class="fa-solid fa-pen-to-square"></i> تعديل الاستبيان</button>`;
+        let rows = '', sRows = '';
+        adminVideos.forEach(vid => {
+            const pre = getVideoQuiz(vid, 'pre').length, post = getVideoQuiz(vid, 'post').length, cert = !!getVideoCert(vid), pass = getPassPercent(vid);
+            rows += `
+                <tr>
+                    <td style="font-weight:600;">${escapeHtml(vid.title)}</td>
+                    <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.arVid1 || 'لا يوجد')}</td>
+                    <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.enVid1 || 'لا يوجد')}</td>
+                    <td style="white-space:nowrap;">${onOff(pre, 'قبلي ' + pre)} ${onOff(post, 'بعدي ' + post)} <span class="tag">نجاح ${pass}%</span> ${onOff(cert, cert ? 'شهادة' : 'بدون شهادة')}</td>
+                    <td style="white-space:nowrap;">${editBtn(vid.id)} <button class="btn btn-danger btn-sm" onclick="deleteVideo('${vid.id}')"><i class="fa-solid fa-trash"></i> حذف</button></td>
+                </tr>`;
+            sRows += `
+                <tr>
+                    <td style="font-weight:600;">${escapeHtml(vid.title)}</td>
+                    <td>${onOff(pre, pre ? pre + ' سؤال' : 'غير مفعل')}</td>
+                    <td>${onOff(post, post ? post + ' سؤال' : 'غير مفعل')}</td>
+                    <td><span class="tag">${pass}%</span></td>
+                    <td>${cert ? onOff(true, 'مفعلة') : `<button class="btn btn-outline btn-sm" style="border-color:var(--amber);color:var(--amber);" onclick="openSurveyEditor('${vid.id}','cert')"><i class="fa-solid fa-plus"></i> إضافة فورم للشهادة</button>`}</td>
+                    <td>${editBtn(vid.id)}</td>
+                </tr>`;
+        });
+        tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;">لا توجد فيديوهات</td></tr>';
+        sBody.innerHTML = sRows || '<tr><td colspan="6" style="text-align:center;">لا توجد فيديوهات</td></tr>';
+    }
+
+    let newVideoCertOn = false;
+    window.toggleNewVideoCert = function (force) {
+        newVideoCertOn = typeof force === 'boolean' ? force : !newVideoCertOn;
+        $('newVideoCertBox').classList.toggle('hidden', !newVideoCertOn);
+        document.querySelector('#newVideoCertBtn span').textContent = newVideoCertOn ? 'إزالة فورم الشهادة' : 'إضافة فورم للشهادة';
+    };
+    const clampPass = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 100 ? n : PASS_DEFAULT; };
+
+    window.addNewVideo = async function () {
+        const title = $('newVideoTitle').value.trim();
+        if (!title) return alert("أدخل عنوان الفيديو");
+        const useDefaults = $('newVideoDefaultQs').checked;
+        try {
+            await addDoc(collection(db, "videos"), {
+                title,
+                arVid1: $('newVideoUrlAr1').value.trim(),
+                arVid2: $('newVideoUrlAr2').value.trim(),
+                enVid1: $('newVideoUrlEn1').value.trim(),
+                enVid2: $('newVideoUrlEn2').value.trim(),
+                preEnabled: $('newVideoPre').checked,
+                postEnabled: $('newVideoPost').checked,
+                passPercent: clampPass($('newVideoPass').value),
+                preQuiz: useDefaults ? clone(surveyDefaults.pre) : [],
+                postQuiz: useDefaults ? clone(surveyDefaults.post) : [],
+                certificate: newVideoCertOn ? {
+                    enabled: true,
+                    title: $('newVideoCertTitle').value.trim() || title,
+                    template: $('newVideoCertTemplate').value.trim() || DEFAULT_CERT_TEMPLATE
+                } : null
+            });
+            toast("تم إضافة الفيديو بنجاح", 'success');
+            ['newVideoTitle', 'newVideoUrlAr1', 'newVideoUrlAr2', 'newVideoUrlEn1', 'newVideoUrlEn2', 'newVideoCertTitle', 'newVideoCertTemplate'].forEach(id => $(id).value = '');
+            toggleNewVideoCert(false);
+            loadAdminVideos();
+        } catch (e) { console.error(e); alert("حدث خطأ أثناء الإضافة"); }
+    };
+
+    window.deleteVideo = async function (videoId) {
+        if (!confirm("هل أنت متأكد من حذف هذا الفيديو نهائياً؟ سيتم حذفه من المنصة ولن يظهر للموظفين.")) return;
+        try {
+            await deleteDoc(doc(db, "videos", videoId));
+            toast("تم حذف الفيديو بنجاح", 'success');
+            loadAdminVideos();
+        } catch (e) { console.error(e); alert("حدث خطأ أثناء الحذف"); }
+    };
+
+    window.seedVideos = async function () {
+        const defaultVideos = [{
+            title: "نظام أمان - الفيديوهات الأساسية",
+            arVid1: "https://drive.google.com/file/d/1OkiFQ8rgNC_8J64SOEQ5733QEBCtbHPg/preview",
+            arVid2: "https://drive.google.com/file/d/1adYogLpVMvaWTU0NbAGtCAQizFpjHMWp/preview",
+            enVid1: "https://drive.google.com/file/d/1em21GQoWian8DG36qyta-sHnNovzU-_A/preview",
+            enVid2: "https://drive.google.com/file/d/1KG-7wqnkOkGJPjcIlMORUIydzHj2mWYH/preview",
+            passPercent: PASS_DEFAULT,
+            certificate: { enabled: true, title: "نظام أمان - الفيديوهات الأساسية", template: DEFAULT_CERT_TEMPLATE }
+        }];
+        try { for (const vid of defaultVideos) { await addDoc(collection(db, "videos"), vid); } toast("تمت الإضافة", 'success'); loadAdminVideos(); } catch (e) { console.error(e); }
+    };
+
+    // ================= Survey Editor (bilingual) =================
+    let editor = null;
+
+    window.openSurveyEditor = function (target, tab) {
+        const isDefaults = target === '__defaults__';
+        if (isDefaults) {
+            editor = { target, isDefaults, pre: clone(surveyDefaults.pre), post: clone(surveyDefaults.post), preEnabled: true, postEnabled: true, cert: null, passPercent: PASS_DEFAULT };
+            $('surveyEditorTitle').textContent = 'الأسئلة الافتراضية للفيديوهات الجديدة';
+        } else {
+            const vid = adminVideos.find(v => v.id === target);
+            if (!vid) return;
+            const cert = getVideoCert(vid);
+            editor = {
+                target, isDefaults,
+                pre: clone(upgradeList(Array.isArray(vid.preQuiz) ? vid.preQuiz : surveyDefaults.pre, 'pre')),
+                post: clone(upgradeList(Array.isArray(vid.postQuiz) ? vid.postQuiz : surveyDefaults.post, 'post')),
+                preEnabled: vid.preEnabled !== false,
+                postEnabled: vid.postEnabled !== false,
+                passPercent: getPassPercent(vid),
+                cert: cert ? { title: cert.title, template: cert.template } : null
+            };
+            $('surveyEditorTitle').textContent = 'تعديل الاستبيان: ' + vid.title;
+        }
+        $('sePreEnabled').checked = editor.preEnabled;
+        $('sePostEnabled').checked = editor.postEnabled;
+        $('sePassPercent').value = editor.passPercent;
+        $('sePreEnabled').parentElement.classList.toggle('hidden', isDefaults);
+        $('sePostEnabled').parentElement.classList.toggle('hidden', isDefaults);
+        $('sePassBox').classList.toggle('hidden', isDefaults);
+        $('seTab-cert').classList.toggle('hidden', isDefaults);
+        renderEditorCert();
+        renderEditorQuestions('pre');
+        renderEditorQuestions('post');
+        switchSurveyTab(tab && !isDefaults ? tab : 'pre');
+        $('surveyEditorModal').classList.remove('hidden');
+    };
+    window.closeSurveyEditor = function () { $('surveyEditorModal').classList.add('hidden'); editor = null; };
+
+    window.switchSurveyTab = function (tab) {
+        ['pre', 'post', 'cert'].forEach(x => {
+            $('seTab-' + x).classList.toggle('active', x === tab);
+            $('sePanel-' + x).classList.toggle('hidden', x !== tab);
+        });
+    };
+
+    function renderEditorCert() {
+        const has = !!editor.cert;
+        $('seCertNoForm').classList.toggle('hidden', has);
+        $('seCertForm').classList.toggle('hidden', !has);
+        $('seCertTitle').value = has ? (editor.cert.title || '') : '';
+        $('seCertTemplate').value = has ? (editor.cert.template || '') : '';
+    }
+    window.setEditorCert = function (on) {
+        const vid = adminVideos.find(v => v.id === editor.target);
+        editor.cert = on ? { title: vid ? vid.title : '', template: DEFAULT_CERT_TEMPLATE } : null;
+        renderEditorCert();
+    };
+
+    function renderEditorQuestions(kind) {
+        const list = editor[kind];
+        const container = $(kind === 'pre' ? 'sePreList' : 'sePostList');
+        if (list.length === 0) { container.innerHTML = '<p class="muted" style="text-align:center;">لا توجد أسئلة بعد.</p>'; return; }
+        container.innerHTML = list.map((q, i) => {
+            const multi = q.type === 'multiple';
+            const correct = Array.isArray(q.correct) ? q.correct : (typeof q.correct === 'number' && q.correct >= 0 ? [q.correct] : []);
+            const optsEn = q.optsEn || [];
+            const opts = (q.opts || []).map((opt, j) => `
+                <div class="se-opt">
+                    <input type="${multi ? 'checkbox' : 'radio'}" class="se-correct" name="se-${kind}-correct-${i}" value="${j}" ${correct.includes(j) ? 'checked' : ''} title="الإجابة الصحيحة">
+                    <input type="text" class="form-control se-opt-text" value="${escapeHtml(stripLetter(opt))}" placeholder="الخيار ${j + 1} (عربي)">
+                    <input type="text" class="form-control se-opt-text-en" dir="ltr" value="${escapeHtml(stripLetter(optsEn[j] || ''))}" placeholder="Option ${j + 1} (English)">
+                    <button class="btn btn-danger btn-sm" onclick="removeSurveyOption('${kind}', ${i}, ${j})" title="حذف الخيار"><i class="fa-solid fa-xmark"></i></button>
+                </div>`).join('');
+            return `
+            <div class="se-question" data-kind="${kind}" data-i="${i}">
+                <div class="se-question-head">
+                    <strong style="color:var(--accent);">سؤال ${i + 1}</strong>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                        <label class="check-pill sm"><input type="checkbox" class="se-multi" ${multi ? 'checked' : ''} onchange="toggleSurveyMulti('${kind}')"> اختيار متعدد</label>
+                        <button class="btn btn-outline btn-sm" onclick="moveSurveyQuestion('${kind}', ${i}, -1)" title="تحريك للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button class="btn btn-outline btn-sm" onclick="moveSurveyQuestion('${kind}', ${i}, 1)" title="تحريك للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="removeSurveyQuestion('${kind}', ${i})"><i class="fa-solid fa-trash"></i> حذف</button>
+                    </div>
+                </div>
+                <div class="se-grid">
+                    <input type="text" class="form-control se-q-text" value="${escapeHtml(q.q || '')}" placeholder="نص السؤال (عربي)">
+                    <input type="text" class="form-control se-q-text-en" dir="ltr" value="${escapeHtml(q.qEn || '')}" placeholder="Question text (English)">
+                </div>
+                <p class="muted" style="font-size:12px; margin:8px 0 4px;">الخيارات بالعربية والإنجليزية (حدد ${multi ? 'المربعات بجانب الإجابات الصحيحة' : 'الدائرة بجانب الإجابة الصحيحة'}):</p>
+                ${opts}
+                ${multi ? '' : `<label class="se-opinion"><input type="radio" class="se-correct" name="se-${kind}-correct-${i}" value="-1" ${correct.length === 0 ? 'checked' : ''}> سؤال رأي (بدون إجابة صحيحة، لا يُحتسب في الدرجة)</label>`}
+                <button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addSurveyOption('${kind}', ${i})"><i class="fa-solid fa-plus"></i> إضافة خيار</button>
+                ${kind === 'post' ? `<div class="se-grid" style="margin-top:8px;">
+                    <input type="text" class="form-control se-exp" value="${escapeHtml(q.exp || '')}" placeholder="الشرح بعد الإجابة (عربي) - اختياري">
+                    <input type="text" class="form-control se-exp-en" dir="ltr" value="${escapeHtml(q.expEn || '')}" placeholder="Explanation (English) - optional">
+                </div>` : ''}
+            </div>`;
+        }).join('');
+    }
+
+    function syncEditorFromDom() {
+        if (!editor) return;
+        ['pre', 'post'].forEach(kind => {
+            document.querySelectorAll(`.se-question[data-kind="${kind}"]`).forEach(box => {
+                const q = editor[kind][parseInt(box.dataset.i)];
+                if (!q) return;
+                q.q = box.querySelector('.se-q-text').value;
+                q.qEn = box.querySelector('.se-q-text-en').value;
+                q.opts = Array.from(box.querySelectorAll('.se-opt-text')).map(el => el.value);
+                q.optsEn = Array.from(box.querySelectorAll('.se-opt-text-en')).map(el => el.value);
+                const multi = box.querySelector('.se-multi').checked;
+                const vals = Array.from(box.querySelectorAll('.se-correct:checked')).map(el => parseInt(el.value)).filter(v => v >= 0);
+                if (multi) { q.type = 'multiple'; q.correct = vals; }
+                else { delete q.type; q.correct = vals.length ? vals[0] : -1; }
+                const exp = box.querySelector('.se-exp'), expEn = box.querySelector('.se-exp-en');
+                if (exp) q.exp = exp.value;
+                if (expEn) q.expEn = expEn.value;
+            });
+        });
+        editor.preEnabled = $('sePreEnabled').checked;
+        editor.postEnabled = $('sePostEnabled').checked;
+        editor.passPercent = clampPass($('sePassPercent').value);
+        if (editor.cert) {
+            editor.cert.title = $('seCertTitle').value.trim();
+            editor.cert.template = $('seCertTemplate').value.trim();
+        }
+    }
+
+    window.toggleSurveyMulti = function (kind) { syncEditorFromDom(); renderEditorQuestions(kind); };
+    window.addSurveyQuestion = function (kind) {
+        syncEditorFromDom();
+        editor[kind].push({ q: '', qEn: '', opts: ['', ''], optsEn: ['', ''], correct: 0, ...(kind === 'post' ? { exp: '', expEn: '' } : {}) });
+        renderEditorQuestions(kind);
+    };
+    window.removeSurveyQuestion = function (kind, i) {
+        if (!confirm('حذف هذا السؤال؟')) return;
+        syncEditorFromDom();
+        editor[kind].splice(i, 1);
+        renderEditorQuestions(kind);
+    };
+    window.moveSurveyQuestion = function (kind, i, dir) {
+        syncEditorFromDom();
+        const list = editor[kind], j = i + dir;
+        if (j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]];
+        renderEditorQuestions(kind);
+    };
+    window.addSurveyOption = function (kind, i) {
+        syncEditorFromDom();
+        const q = editor[kind][i];
+        q.opts.push('');
+        q.optsEn = (q.optsEn || []).slice(0, q.opts.length - 1);
+        while (q.optsEn.length < q.opts.length) q.optsEn.push('');
+        renderEditorQuestions(kind);
+    };
+    window.removeSurveyOption = function (kind, i, j) {
+        syncEditorFromDom();
+        const q = editor[kind][i];
+        if (q.opts.length <= 2) return alert('يجب أن يحتوي السؤال على خيارين على الأقل');
+        q.opts.splice(j, 1);
+        if (q.optsEn) q.optsEn.splice(j, 1);
+        if (Array.isArray(q.correct)) q.correct = q.correct.filter(v => v !== j).map(v => v > j ? v - 1 : v);
+        else if (q.correct === j) q.correct = -1; else if (q.correct > j) q.correct--;
+        renderEditorQuestions(kind);
+    };
+
+    function validateQuestions(list, label) {
+        for (let i = 0; i < list.length; i++) {
+            const q = list[i];
+            q.q = String(q.q || '').trim();
+            q.qEn = String(q.qEn || '').trim();
+            q.opts = (q.opts || []).map(o => String(o || '').trim());
+            q.optsEn = q.opts.map((_, j) => String((q.optsEn || [])[j] || '').trim());
+            if (typeof q.exp === 'string') q.exp = q.exp.trim();
+            if (typeof q.expEn === 'string') q.expEn = q.expEn.trim();
+            if (!q.q && !q.qEn) return `${label}: نص السؤال ${i + 1} فارغ`;
+            if (q.opts.length < 2 || q.opts.some((o, j) => !o && !q.optsEn[j])) return `${label}: يرجى تعبئة جميع خيارات السؤال ${i + 1}`;
+            if (Array.isArray(q.correct)) q.correct = q.correct.filter(v => v < q.opts.length);
+            else if (q.correct >= q.opts.length) q.correct = -1;
+        }
+        return null;
+    }
+
+    window.saveSurveyEditor = async function () {
+        syncEditorFromDom();
+        const err = validateQuestions(editor.pre, 'الاستبيان القبلي') || validateQuestions(editor.post, 'الاستبيان البعدي');
+        if (err) return alert(err);
+        const btn = $('saveSurveyBtn');
+        btn.disabled = true;
+        try {
+            if (editor.isDefaults) {
+                await setDoc(doc(db, "settings", "surveyDefaults"), { pre: editor.pre, post: editor.post, updatedAt: new Date().toISOString() });
+            } else {
+                await updateDoc(doc(db, "videos", editor.target), {
+                    preQuiz: editor.pre,
+                    postQuiz: editor.post,
+                    preEnabled: editor.preEnabled,
+                    postEnabled: editor.postEnabled,
+                    passPercent: editor.passPercent,
+                    certificate: editor.cert ? { enabled: true, title: editor.cert.title, template: editor.cert.template || DEFAULT_CERT_TEMPLATE } : null
+                });
+            }
+            toast("تم حفظ التعديلات بنجاح", 'success');
+            closeSurveyEditor();
+            loadAdminVideos();
+        } catch (e) { console.error(e); alert("حدث خطأ أثناء الحفظ. تأكد من صلاحيات قاعدة البيانات."); }
+        finally { btn.disabled = false; }
+    };
+
+    // ================= Admin stats =================
+    const adminPassed = (r) => typeof r.passed === 'boolean' ? r.passed : !!r.completed;
+
+    async function loadAdminStats() {
+        const empSnapshot = await getDocs(collection(db, "employees"));
+        $('totalEmpCount').textContent = empSnapshot.size;
+        const resultsSnapshot = await getDocs(collection(db, "results"));
+        allResults = resultsSnapshot.docs.map(d => d.data());
+        $('activeEmpCount').textContent = new Set(allResults.map(r => r.empId)).size;
+        $('totalCompletions').textContent = allResults.filter(adminPassed).length;
+        renderAdminStatsTable();
+    }
+
+    window.renderAdminStatsTable = function () {
+        const filterDept = $('deptFilter').value;
+        const tbody = $('adminStatsList');
+        const empStats = {};
+        allResults.forEach(r => {
+            if (filterDept !== 'all' && r.dept !== filterDept) return;
+            const s = empStats[r.empId] || (empStats[r.empId] = { name: r.empName, dept: r.dept, attempts: 0, passed: new Set(), last: null });
+            s.attempts++;
+            if (adminPassed(r)) s.passed.add(r.videoId);
+            if (!s.last || String(r.timestamp || '') > String(s.last.timestamp || '')) s.last = r;
+        });
+        const rows = Object.keys(empStats).map(id => {
+            const s = empStats[id], l = s.last;
+            const score = typeof l.total === 'number' && l.total ? `${l.score}/${l.total} (${l.percent}%)` : String(l.score ?? '-');
+            const badge = adminPassed(l) ? '<span class="tag tag-on">ناجح</span>' : '<span class="tag tag-danger">لم يجتز</span>';
+            return `<tr><td>${escapeHtml(id)}</td><td>${escapeHtml(s.name)}</td><td><span class="tag">${escapeHtml(s.dept)}</span></td><td style="color:var(--success); font-weight:700;">${s.passed.size}</td><td>${s.attempts}</td><td style="white-space:nowrap;">${escapeHtml(score)} ${badge}</td></tr>`;
+        });
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="6" style="text-align:center;">لا توجد نتائج</td></tr>';
+    };
+
+    async function loadAdminEmployees() {
+        const tbody = $('adminEmpList');
+        try {
+            const snap = await getDocs(collection(db, "employees"));
+            $('registeredEmpCount').textContent = snap.size;
+            const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (b.registeredAt || '').localeCompare(a.registeredAt || ''));
+            tbody.innerHTML = rows.length ? '' : '<tr><td colspan="5" style="text-align:center;">لا يوجد موظفون مسجلون بعد</td></tr>';
+            rows.forEach(e => {
+                const tr = document.createElement('tr');
+                [e.id, e.name, e.dept, e.phone].forEach(v => { const td = document.createElement('td'); td.textContent = v || '-'; tr.appendChild(td); });
+                const td = document.createElement('td');
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-danger btn-sm';
+                btn.innerHTML = '<i class="fa-solid fa-trash"></i> حذف';
+                btn.onclick = () => deleteEmployee(e.id, e.name);
+                td.appendChild(btn); tr.appendChild(td); tbody.appendChild(tr);
+            });
+        } catch (e) { console.error(e); tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">تعذر تحميل البيانات</td></tr>'; }
+    }
+
+    async function deleteEmployee(id, name) {
+        if (!confirm(`حذف الموظف ${name || id}؟`)) return;
+        try { await deleteDoc(doc(db, "employees", id)); loadAdminEmployees(); loadAdminStats(); }
+        catch (e) { console.error(e); alert("حدث خطأ أثناء الحذف. تأكد من صلاحيات قاعدة البيانات."); }
+    }
+
+    window.deleteAllEmployees = async function () {
+        if (!confirm("سيتم حذف جميع بيانات الموظفين المسجلين نهائياً، وسيحتاج كل موظف إلى التسجيل من جديد. هل أنت متأكد؟")) return;
+        if (!confirm("تأكيد نهائي: لا يمكن التراجع عن هذا الإجراء. متابعة؟")) return;
+        const btn = $('deleteAllEmpBtn'); const status = $('deleteEmpStatus');
+        btn.disabled = true; status.style.color = 'var(--muted)'; status.textContent = "جاري الحذف...";
+        try {
+            const snap = await getDocs(collection(db, "employees"));
+            const ids = snap.docs.map(d => d.id);
+            let count = 0;
+            for (let i = 0; i < ids.length; i += 20) {
+                await Promise.all(ids.slice(i, i + 20).map(id => deleteDoc(doc(db, "employees", id))));
+                count += ids.slice(i, i + 20).length;
+                status.textContent = `جاري الحذف... ${count} / ${ids.length}`;
+            }
+            status.style.color = 'var(--success)'; status.textContent = `تم حذف ${count} موظف بنجاح.`;
+        } catch (e) {
+            console.error(e); status.style.color = 'var(--danger)'; status.textContent = "حدث خطأ أثناء الحذف. تأكد من صلاحيات قاعدة البيانات.";
+        } finally { btn.disabled = false; loadAdminEmployees(); loadAdminStats(); }
+    };
+
+    // ================= Init =================
+    applyLanguage();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6b10ec3b3b80a3b388d860dd" data-netlify-site-id="169303e3-5378-434b-8510-a26c896b492b" data-agent-runner-id="6b10e1754e7201f8f42febca"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="169303e3-5378-434b-8510-a26c896b492b" data-app-host="app.netlify.com" data-account-tier="personal"></script>
