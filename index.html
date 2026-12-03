@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
     <style>
+        /* ============ Design tokens ============ */
         :root {
             --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
             --font-body: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
@@ -103,6 +104,7 @@
         .txt-danger { color: var(--danger); }
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+        /* ============ Buttons ============ */
         .btn { padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, border-color .2s, color .2s; color: var(--ink); background: var(--raised); line-height: 1.3; }
         .btn:hover { transform: translateY(-1px); }
         .btn:active { transform: translateY(1px) scale(.99); }
@@ -126,6 +128,7 @@
         .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
         .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
 
+        /* ============ Surfaces ============ */
         .glass-card { background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
         .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
         .tag-on { background: var(--success-soft); color: var(--success); }
@@ -133,6 +136,7 @@
         .tag-amber { background: var(--amber-soft); color: var(--amber); }
         .tag-danger { background: var(--danger-soft); color: var(--danger); }
 
+        /* ============ Forms ============ */
         .form-control { width: 100%; padding: 13px 15px; margin: 8px 0; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font-size: 15px; transition: border-color .2s, box-shadow .2s; }
         textarea.form-control { min-height: 82px; resize: vertical; }
         .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -140,12 +144,15 @@
         select.form-control { cursor: pointer; }
         .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 10px; }
 
+        /* ============ ECG motif ============ */
         .ecg { width: 100%; height: 70px; display: block; }
         .ecg path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: ecgDraw 3.6s var(--ease) infinite; filter: drop-shadow(0 0 6px var(--accent-soft)); }
         @keyframes ecgDraw { 0% { stroke-dashoffset: 1100; } 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1100; } }
 
+        /* ============ Top controls (login) ============ */
         .top-controls { position: fixed; top: 18px; inset-inline-end: 18px; display: flex; gap: 8px; z-index: 50; }
 
+        /* ============ Login ============ */
         .login-shell { flex: 1; display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; max-width: 1160px; width: 100%; margin: 0 auto; padding: 84px 22px 40px; }
         @media (min-width: 960px) { .login-shell { grid-template-columns: 1.15fr 0.85fr; gap: 56px; padding-top: 60px; } }
         .login-hero { animation: rise .8s var(--ease) both; }
@@ -176,6 +183,7 @@
 
         @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
+        /* ============ Navbar ============ */
         .navbar { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
         .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .user-chip { display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
@@ -184,6 +192,7 @@
         @media (min-width: 720px) { .user-chip { display: inline-flex; } }
         .is-admin .js-lang { display: none !important; }
 
+        /* ============ Dashboard layout ============ */
         .dashboard { flex: 1; display: flex; flex-direction: column; }
         @media (min-width: 900px) { .dashboard { flex-direction: row; } }
         .sidebar { padding: 14px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-solid) 55%, transparent); display: flex; flex-direction: column; gap: 16px; }
@@ -205,6 +214,7 @@
         .page-head h2 { margin: 0 0 6px; font-size: 26px; }
         .page-head p { margin: 0 0 24px; color: var(--muted); line-height: 1.8; }
 
+        /* ============ Employee hero ============ */
         .hero-strip { display: grid; gap: 22px; grid-template-columns: 1fr; padding: 28px; margin-bottom: 30px; position: relative; overflow: hidden; animation: rise .6s var(--ease) both; }
         @media (min-width: 1000px) { .hero-strip { grid-template-columns: 1.4fr 1fr; align-items: center; } }
         .hero-strip h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 32px); }
@@ -216,6 +226,7 @@
         .mini-stat:nth-child(2) strong { color: var(--amber); }
         .mini-stat span { font-size: 12px; color: var(--muted); }
 
+        /* ============ Video cards ============ */
         .videos-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
         @media (min-width: 700px) { .videos-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
         .video-card { padding: 22px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i) * .07s); }
@@ -246,6 +257,7 @@
         .skeleton { height: 210px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border: 1px solid var(--line); }
         @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
+        /* ============ Modals ============ */
         .modal-overlay { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 14px; animation: fade .25s ease both; }
         .modal-content { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 24px; padding: 28px 22px; max-width: 1000px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; box-shadow: var(--shadow); animation: pop .35s var(--ease) both; }
         @media (min-width: 768px) { .modal-content { padding: 38px 42px; } }
@@ -255,6 +267,7 @@
         @keyframes fade { from { opacity: 0; } }
         @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 
+        /* ============ Learning flow stepper ============ */
         .stepper { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: s; }
         .stepper li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
         .stepper li::before { content: ''; position: absolute; top: 19px; inset-inline-start: calc(50% + 24px); width: calc(100% - 48px); height: 2px; background: var(--line); }
@@ -269,6 +282,7 @@
         .section-sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.8; }
         .video-desc-box { padding: 14px 18px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); margin-bottom: 16px; font-size: 14px; line-height: 1.8; color: var(--ink); }
 
+        /* ============ Quiz ============ */
         .quiz-progress { position: sticky; top: -28px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 0; margin-bottom: 8px; background: var(--surface-solid); font-size: 13px; font-weight: 600; color: var(--muted); }
         @media (min-width: 768px) { .quiz-progress { top: -38px; } }
         .quiz-progress .meter { height: 8px; }
@@ -297,6 +311,7 @@
         .q-exp { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--success-soft); border-inline-start: 4px solid var(--success); font-size: 14px; line-height: 1.8; }
         .q-exp strong { color: var(--success); }
 
+        /* ============ Results ============ */
         @property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
         .result-panel { text-align: center; padding: 10px 0 6px; animation: rise .5s var(--ease) both; }
         .result-panel h3 { font-size: 22px; margin: 4px 0 10px; }
@@ -320,6 +335,7 @@
         .notice i { color: var(--amber); margin-top: 5px; }
         .review-head { margin: 34px 0 14px; padding-top: 24px; border-top: 1px dashed var(--line-strong); }
 
+        /* ============ Video ============ */
         .video-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 4px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); }
         .video-tabs button { flex: 1; padding: 11px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted); transition: .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
         .video-tabs button.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); }
@@ -328,6 +344,7 @@
         .video-frame-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #050b0c; }
         .video-frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
+        /* ============ Congrats ============ */
         #congratsModal { z-index: 1200; }
         .congrats-card { max-width: 480px; text-align: center; overflow: hidden; padding: 44px 30px 34px; }
         .congrats-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(400px 220px at 50% 0%, var(--amber-soft), transparent 70%); pointer-events: none; }
@@ -341,6 +358,7 @@
         .congrats-score { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 18px; padding: 10px 20px; border-radius: 14px; background: var(--success-soft); color: var(--success); position: relative; }
         .congrats-score strong { font-family: var(--font-display); font-size: 24px; }
 
+        /* ============ Toast ============ */
         .toast-stack { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 2000; display: grid; gap: 10px; width: min(92vw, 420px); }
         .toast { display: flex; gap: 12px; align-items: center; padding: 13px 16px; border-radius: 14px; background: var(--surface-solid); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; animation: rise .35s var(--ease) both; transition: opacity .35s, transform .35s; }
         .toast i { font-size: 17px; color: var(--accent); }
@@ -348,6 +366,7 @@
         .toast-error i { color: var(--danger); }
         .toast.out { opacity: 0; transform: translateY(8px); }
 
+        /* ============ Certificate tab ============ */
         .cert-list { display: grid; gap: 12px; margin-top: 18px; }
         .cert-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; flex-wrap: wrap; }
         .cert-item .ci-title { display: flex; align-items: center; gap: 12px; font-weight: 600; }
@@ -359,6 +378,7 @@
         .certificate-name { position: absolute; left: 15%; right: 15%; top: 44%; transform: translateY(-50%); text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 3vw, 42px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
         .certificate-date { position: absolute; right: 11.5%; bottom: 14%; width: 18%; text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(14px, 1.5vw, 22px); font-weight: 600; direction: ltr; }
 
+        /* ============ Admin ============ */
         .stats-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
         @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
         .stat-card { padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; gap: 16px; }
@@ -411,6 +431,7 @@
 </head>
 <body>
 
+<!-- Floating controls on the login screen -->
 <div class="top-controls" id="loginControls">
     <button class="btn pill-btn js-lang" onclick="toggleLanguage()"><i class="fa-solid fa-language"></i> <span>English</span></button>
     <button class="btn icon-btn js-theme" onclick="toggleTheme()" aria-label="Theme"><i class="fa-solid fa-sun"></i></button>
@@ -430,6 +451,7 @@
     </div>
 </nav>
 
+<!-- Login Screen -->
 <main id="loginView" class="login-shell">
     <section class="login-hero">
         <div class="brand-mark">
@@ -476,6 +498,7 @@
     </section>
 </main>
 
+<!-- Register Modal -->
 <div id="registerModal" class="modal-overlay hidden">
     <div class="modal-content" style="max-width: 480px;">
         <button class="modal-close" onclick="document.getElementById('registerModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
@@ -508,6 +531,7 @@
     </div>
 </div>
 
+<!-- Update Phone Modal -->
 <div id="updatePhoneModal" class="modal-overlay hidden">
     <div class="modal-content" style="max-width: 420px; text-align: center;">
         <button class="modal-close" onclick="document.getElementById('updatePhoneModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
@@ -520,56 +544,7 @@
     </div>
 </div>
 
-<div id="editVideoModal" class="modal-overlay hidden">
-    <div class="modal-content" style="max-width: 720px;">
-        <button class="modal-close" onclick="closeEditVideoModal()"><i class="fa-solid fa-xmark"></i></button>
-        <h2 class="modal-title" style="margin-bottom:18px;">تعديل بيانات الموضوع والفيديوهات</h2>
-        <div class="se-grid">
-            <div>
-                <label class="field-label">عنوان الموضوع (عربي) *</label>
-                <input type="text" id="evTitle" class="form-control" placeholder="عنوان الموضوع بالعربية">
-            </div>
-            <div>
-                <label class="field-label">Topic Title (English)</label>
-                <input type="text" id="evTitleEn" class="form-control" dir="ltr" placeholder="Topic Title in English">
-            </div>
-        </div>
-        <div class="se-grid">
-            <div>
-                <label class="field-label">تفاصيل الموضوع (عربي)</label>
-                <textarea id="evDescAr" class="form-control" placeholder="تفاصيل وشرح الموضوع بالعربية..."></textarea>
-            </div>
-            <div>
-                <label class="field-label">Topic Details (English)</label>
-                <textarea id="evDescEn" class="form-control" dir="ltr" placeholder="Topic details in English..."></textarea>
-            </div>
-        </div>
-        <div class="se-grid">
-            <div>
-                <label class="field-label">رابط الفيديو العربي (1)</label>
-                <input type="text" id="evArVid1" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
-            </div>
-            <div>
-                <label class="field-label">رابط الفيديو العربي (2) - اختياري</label>
-                <input type="text" id="evArVid2" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
-            </div>
-        </div>
-        <div class="se-grid">
-            <div>
-                <label class="field-label">رابط الفيديو الإنجليزي (1)</label>
-                <input type="text" id="evEnVid1" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
-            </div>
-            <div>
-                <label class="field-label">رابط الفيديو الإنجليزي (2) - اختياري</label>
-                <input type="text" id="evEnVid2" class="form-control" dir="ltr" placeholder="https://drive.google.com/...">
-            </div>
-        </div>
-        <button class="btn btn-success btn-block btn-lg" id="saveEditVideoBtn" style="margin-top: 18px;" onclick="saveEditedVideo()">
-            <i class="fa-solid fa-floppy-disk"></i> حفظ تعديلات الفيديو
-        </button>
-    </div>
-</div>
-
+<!-- Employee View -->
 <div id="employeeView" class="dashboard hidden">
     <aside class="sidebar">
         <ul class="sidebar-menu" id="empMenu">
@@ -637,6 +612,7 @@
     </main>
 </div>
 
+<!-- Learning flow modal -->
 <div id="videoModal" class="modal-overlay hidden">
     <div class="modal-content">
         <button class="modal-close" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -650,6 +626,7 @@
             <li data-step="3"><span class="dot"><i class="fa-solid fa-award"></i></span><span data-ar="النتيجة" data-en="Result">النتيجة</span></li>
         </ol>
 
+        <!-- Pre Quiz -->
         <section id="preQuizSection" class="hidden">
             <h3 class="section-title"><i class="fa-solid fa-clipboard-question"></i> <span data-ar="التقييم القبلي (قبل الفيديو)" data-en="Pre-assessment (before the video)">التقييم القبلي (قبل الفيديو)</span></h3>
             <p class="section-sub" data-ar="أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة." data-en="Answer with what you know right now. This measures your knowledge before watching.">أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة.</p>
@@ -658,11 +635,13 @@
             <button class="btn btn-primary btn-block btn-lg" onclick="submitPreQuiz()"><span data-ar="إرسال وعرض النتيجة" data-en="Submit and see my result">إرسال وعرض النتيجة</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         </section>
 
+        <!-- Pre Result -->
         <section id="preResultSection" class="hidden">
             <div class="result-panel" id="preResultBody"></div>
             <div class="btn-row"><button class="btn btn-primary btn-lg" onclick="goStep('video')"><i class="fa-solid fa-play"></i> <span data-ar="مشاهدة الفيديو الآن" data-en="Watch the video now">مشاهدة الفيديو الآن</span></button></div>
         </section>
 
+        <!-- Video -->
         <section id="videoSection" class="hidden">
             <h3 class="section-title"><i class="fa-solid fa-circle-play"></i> <span data-ar="شاهد الفيديو" data-en="Watch the video">شاهد الفيديو</span></h3>
             <p class="section-sub" data-ar="شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي." data-en="Watch the videos in full in your preferred language, then continue to the post-assessment.">شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي.</p>
@@ -682,10 +661,12 @@
             <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         </section>
 
+        <!-- Post Result -->
         <section id="postResultSection" class="hidden">
             <div class="result-panel" id="postResultBody"></div>
         </section>
 
+        <!-- Post Quiz -->
         <section id="postQuizSection" class="hidden">
             <div id="postQuizHeader">
                 <h3 class="section-title"><i class="fa-solid fa-brain"></i> <span data-ar="التقييم البعدي (لقياس الاستفادة)" data-en="Post-assessment (measuring what you learned)">التقييم البعدي (لقياس الاستفادة)</span></h3>
@@ -701,6 +682,7 @@
     </div>
 </div>
 
+<!-- Congratulations popup -->
 <div id="congratsModal" class="modal-overlay hidden">
     <div class="modal-content congrats-card">
         <div class="confetti" id="confetti"></div>
@@ -709,11 +691,12 @@
     </div>
 </div>
 
+<!-- Admin View -->
 <div id="adminView" class="dashboard hidden">
     <aside class="sidebar">
         <ul class="sidebar-menu">
             <li class="active" onclick="showAdminTab('stats')"><i class="fa-solid fa-chart-pie"></i> الإحصائيات</li>
-            <li onclick="showAdminTab('manageVideos')"><i class="fa-solid fa-photo-film"></i> إضافة وتعديل المواضيع</li>
+            <li onclick="showAdminTab('manageVideos')"><i class="fa-solid fa-photo-film"></i> إضافة وإدارة المواضيع</li>
             <li onclick="showAdminTab('surveys')"><i class="fa-solid fa-list-check"></i> إدارة الاستبيانات</li>
             <li id="adminEmpMenuTab" onclick="showAdminTab('employees')"><i class="fa-solid fa-users-gear"></i> الموظفون والصلاحيات</li>
         </ul>
@@ -772,9 +755,9 @@
         </div>
 
         <div id="adminTab-manageVideos" class="hidden">
-            <div class="page-head"><h2>إضافة وتعديل المواضيع التعليمية</h2><p>أضف روابط الفيديوهات وتفاصيلها بالعربية والإنجليزية، وأنشئ استبياناً جديداً مستقلاً، أو عدّل بيانات المواضيع الحالية.</p></div>
+            <div class="page-head"><h2>إضافة موضوع تعليمي جديد</h2><p>أضف روابط الفيديوهات وتفاصيلها بالعربية والإنجليزية، وأنشئ استبياناً جديداً مستقلاً، وارفع قالب الشهادة الجاهز.</p></div>
             <div class="glass-card panel">
-                <h3 style="color: var(--accent);">إضافة موضوع تعليمي جديد</h3>
+                <h3 style="color: var(--accent);">بيانات الموضوع التعليمي والفيديوهات</h3>
                 <div class="se-grid">
                     <input type="text" id="newVideoTitle" class="form-control" placeholder="عنوان الموضوع (عربي) *">
                     <input type="text" id="newVideoTitleEn" class="form-control" dir="ltr" placeholder="Topic Title (English) - Optional">
@@ -798,6 +781,7 @@
                     <label class="check-pill"><i class="fa-solid fa-bullseye"></i> درجة النجاح % <input type="number" id="newVideoPass" class="form-control" value="80" min="1" max="100" style="width:80px;margin:0;padding:6px;text-align:center;"></label>
                 </div>
 
+                <!-- منشئ الاستبيان الجديد الفارغ تماماً (نظام Google Form) -->
                 <div style="margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line-strong);">
                     <h4 style="margin: 0 0 6px; color: var(--accent);"><i class="fa-solid fa-file-circle-question"></i> إنشاء استبيان جديد مستقل (نظام Google Form)</h4>
                     <p class="muted" style="font-size: 13px; margin: 0 0 14px;">يبدأ هذا الاستبيان فارغاً تماماً (لا ينسخ أسئلة أي موضوع سابق). اكتب الأسئلة والخيارات وحدد الإجابة الصحيحة لكل سؤال في القبلي والبعدي.</p>
@@ -815,6 +799,7 @@
                     </div>
                 </div>
 
+                <!-- قسم رفع قالب الشهادة (PDF أو صورة) -->
                 <div id="newVideoCertBox" class="cert-form-box hidden">
                     <h4 style="margin:0 0 8px; color:var(--amber);"><i class="fa-solid fa-award"></i> قالب الشهادة الجاهز (ينقصه الاسم والتاريخ التلقائي)</h4>
                     <input type="text" id="newVideoCertTitle" class="form-control" placeholder="عنوان الشهادة (مثال: شهادة إتمام دورة ...)">
@@ -857,7 +842,7 @@
         </div>
 
         <div id="adminTab-employees" class="hidden">
-            <div class="page-head"><h2>الموظفون المسجلون وصلاحيات المدراء</h2><p>منح صلاحية "مدير" لبعض الموظفين لرؤية الإحصائيات وإضافة وتعديل المواضيع التعليمية (دون صلاحية الحذف أو التفريغ).</p></div>
+            <div class="page-head"><h2>الموظفون المسجلون وصلاحيات المدراء</h2><p>منح صلاحية "مدير" لبعض الموظفين لرؤية الإحصائيات وإضافة مواضيع تعليمية جديدة (دون صلاحية الحذف أو التفريغ).</p></div>
             <div class="glass-card panel super-admin-only" id="deleteAllEmpPanel">
                 <p class="muted" style="line-height: 1.8; margin-top: 0;">خاص بالمدير الأعلى: حذف جميع بيانات الموظفين المسجلين ليبدأ الجميع بتسجيل جديد.</p>
                 <button class="btn btn-danger btn-block btn-lg" onclick="deleteAllEmployees()" id="deleteAllEmpBtn"><i class="fa-solid fa-trash"></i> حذف جميع بيانات الموظفين</button>
@@ -874,6 +859,7 @@
     </main>
 </div>
 
+<!-- Survey Editor Modal -->
 <div id="surveyEditorModal" class="modal-overlay hidden">
     <div class="modal-content">
         <button class="modal-close" onclick="closeSurveyEditor()"><i class="fa-solid fa-xmark"></i></button>
@@ -917,6 +903,41 @@
 
         <p class="muted" style="font-size: 13px; margin-top: 20px; line-height:1.8;">ملاحظة: اكتب كل سؤال وخياراته بالعربية والإنجليزية (أو بإحدى اللغتين) وحدد الإجابة الصحيحة. اختر "سؤال رأي" للأسئلة التي لا تُحتسب في الدرجة.</p>
         <button class="btn btn-success btn-block btn-lg" id="saveSurveyBtn" style="margin-top: 10px;" onclick="saveSurveyEditor()"><i class="fa-solid fa-floppy-disk"></i> حفظ التعديلات</button>
+    </div>
+</div>
+
+<!-- Edit Video Modal -->
+<div id="editVideoModal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width:640px;">
+        <button class="modal-close" onclick="closeEditVideoModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        <h2 class="modal-title" data-ar="تعديل الموضوع وروابط الفيديوهات" data-en="Edit topic & video links">تعديل الموضوع وروابط الفيديوهات</h2>
+        <p class="muted" style="text-align:center;font-size:13px;margin:0 0 14px;"
+           data-ar="يمكنك استخدام روابط Google Drive أو YouTube، وسيتم تحويلها تلقائياً لصيغة العرض."
+           data-en="Google Drive or YouTube links accepted; they will be converted to embed format automatically.">يمكنك استخدام روابط Google Drive أو YouTube، وسيتم تحويلها تلقائياً لصيغة العرض.</p>
+
+        <input type="hidden" id="editVideoId">
+
+        <div class="se-grid">
+            <input type="text" id="editVideoTitle" class="form-control" placeholder="عنوان الموضوع (عربي) *">
+            <input type="text" id="editVideoTitleEn" class="form-control" dir="ltr" placeholder="Topic Title (English)">
+        </div>
+        <div class="se-grid">
+            <textarea id="editVideoDescAr" class="form-control" placeholder="الوصف بالعربية..."></textarea>
+            <textarea id="editVideoDescEn" class="form-control" dir="ltr" placeholder="Description in English..."></textarea>
+        </div>
+        <div class="se-grid">
+            <input type="url" id="editVideoUrlAr1" class="form-control" dir="ltr" placeholder="رابط الفيديو العربي (1)">
+            <input type="url" id="editVideoUrlAr2" class="form-control" dir="ltr" placeholder="رابط الفيديو العربي (2) - اختياري">
+        </div>
+        <div class="se-grid">
+            <input type="url" id="editVideoUrlEn1" class="form-control" dir="ltr" placeholder="رابط الفيديو الإنجليزي (1)">
+            <input type="url" id="editVideoUrlEn2" class="form-control" dir="ltr" placeholder="رابط الفيديو الإنجليزي (2) - اختياري">
+        </div>
+
+        <button class="btn btn-success btn-block btn-lg" style="margin-top:16px;" onclick="saveVideoEdit()">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span data-ar="حفظ التعديلات" data-en="Save changes">حفظ التعديلات</span>
+        </button>
     </div>
 </div>
 
@@ -1168,6 +1189,32 @@
     const clone = (o) => JSON.parse(JSON.stringify(o));
     const $ = (id) => document.getElementById(id);
 
+    // ================= تحويل روابط Drive وYouTube إلى صيغة Embed =================
+    function convertToEmbedUrl(url) {
+        if (!url) return '';
+        url = String(url).trim();
+
+        // Google Drive: /file/d/ID/view أو /file/d/ID/preview
+        let m = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+
+        // Google Drive: open?id=ID
+        m = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m && /drive\.google\.com/.test(url)) {
+            return `https://drive.google.com/file/d/${m[1]}/preview`;
+        }
+
+        // YouTube: watch?v=ID أو youtu.be/ID أو رابط embed
+        m = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+        if (m && /youtu/.test(url)) return `https://www.youtube.com/embed/${m[1]}`;
+        m = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+        if (m) return `https://www.youtube.com/embed/${m[1]}`;
+        m = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
+        if (m) return `https://www.youtube.com/embed/${m[1]}`;
+
+        return url;
+    }
+
     function toast(msg, type = 'info') {
         const el = document.createElement('div');
         el.className = 'toast toast-' + type;
@@ -1213,6 +1260,7 @@
         applyLanguage();
     };
 
+    // ================= PDF / Image Certificate Upload Helper =================
     async function fileToCertificateDataUrl(file) {
         if (file.type === 'application/pdf') {
             if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة");
@@ -1273,6 +1321,7 @@
         }
     };
 
+    // ================= Auth & Login & Role Management =================
     const SESSION_KEY = 'lmsEmployeeId';
 
     window.switchLoginTab = function (tab) {
@@ -1299,7 +1348,7 @@
             $('adminRoleSub').textContent = "كامل الصلاحيات والتفريغ";
         } else {
             $('adminRoleTitle').textContent = currentEmployee ? currentEmployee.name : "مدير محتوى";
-            $('adminRoleSub').textContent = "إحصائيات وإضافة وتعديل المواضيع";
+            $('adminRoleSub').textContent = "إحصائيات وإضافة مواضيع";
         }
     }
 
@@ -1443,6 +1492,7 @@
             $('updatePhoneModal').classList.add('hidden');
         } catch (e) { console.error(e); toast(t('phoneUpdateError'), 'error'); }
     };
+
     // ================= Quiz data helpers =================
     let surveyDefaults = { pre: PRE_DEFAULT, post: POST_DEFAULT };
 
@@ -1663,20 +1713,17 @@
     const SECTIONS = ['preQuizSection', 'preResultSection', 'videoSection', 'postResultSection', 'postQuizSection'];
 
     function setFrames(restart) {
-        const getEmbedUrl = (url) => {
-            if (!url) return '';
-            if (url.includes('drive.google.com')) {
-                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
-                if (match && match[1]) return `https://drive.google.com/file/d/${match[1]}/preview`;
-            }
-            const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) return `https://www.youtube.com/embed/${ytMatch[1]}`;
-            return url;
+        // الحقول المعتمدة في قاعدة البيانات الحالية هي arVid1/arVid2/enVid1/enVid2.
+        // نقرأ أيضاً أسماء الحقول البديلة urlAr1/... للتوافق مع أي بيانات سابقة.
+        const videoUrls = {
+            arVid1: currentVideo.arVid1 || currentVideo.urlAr1 || '',
+            arVid2: currentVideo.arVid2 || currentVideo.urlAr2 || '',
+            enVid1: currentVideo.enVid1 || currentVideo.urlEn1 || '',
+            enVid2: currentVideo.enVid2 || currentVideo.urlEn2 || ''
         };
 
-        ['arVid1', 'arVid2', 'enVid1', 'enVid2'].forEach(id => {
-            const rawUrl = currentVideo[id] || '';
-            const embedUrl = getEmbedUrl(rawUrl);
+        Object.entries(videoUrls).forEach(([id, rawUrl]) => {
+            const embedUrl = convertToEmbedUrl(rawUrl);
             const f = $(id);
             const box = f.closest('.video-frame-box');
             if (!embedUrl) { box.classList.add('hidden'); f.src = ''; return; }
@@ -1684,10 +1731,10 @@
             box.classList.remove('hidden');
         });
 
-        const hasAr = !!(currentVideo.arVid1 || currentVideo.arVid2);
-        const hasEn = !!(currentVideo.enVid1 || currentVideo.enVid2);
-        $('videoGridAr').classList.toggle('single', !(currentVideo.arVid1 && currentVideo.arVid2));
-        $('videoGridEn').classList.toggle('single', !(currentVideo.enVid1 && currentVideo.enVid2));
+        const hasAr = !!(videoUrls.arVid1 || videoUrls.arVid2);
+        const hasEn = !!(videoUrls.enVid1 || videoUrls.enVid2);
+        $('videoGridAr').classList.toggle('single', !(videoUrls.arVid1 && videoUrls.arVid2));
+        $('videoGridEn').classList.toggle('single', !(videoUrls.enVid1 && videoUrls.enVid2));
         $('btn-ar').classList.toggle('hidden', !hasAr);
         $('btn-en').classList.toggle('hidden', !hasEn);
         switchVideoLang(currentLang === 'en' ? (hasEn ? 'en' : 'ar') : (hasAr ? 'ar' : 'en'));
@@ -1891,6 +1938,7 @@
     }
     window.closeCongrats = function () { $('congratsModal').classList.add('hidden'); };
 
+    // فتح الشهادة مباشرة بالاسم المسجل للموظف دون أي مطالبة بإدخال الاسم
     window.goToCertificate = async function (videoId) {
         closeCongrats();
         if (!$('videoModal').classList.contains('hidden')) await closeVideoModal();
@@ -1957,8 +2005,6 @@
     // ================= Admin =================
     let adminVideos = [];
     let newTopicBuilder = { pre: [], post: [] };
-    let editingVideoId = null;
-    let editor = null;
 
     function loadAdminDashboard() {
         renderNewTopicQuestions('pre');
@@ -2075,54 +2121,6 @@
         renderNewTopicQuestions(kind);
     };
 
-    window.openEditVideoModal = function (videoId) {
-        const vid = adminVideos.find(v => v.id === videoId);
-        if (!vid) return;
-        editingVideoId = videoId;
-        $('evTitle').value = vid.title || '';
-        $('evTitleEn').value = vid.titleEn || '';
-        $('evDescAr').value = vid.descAr || '';
-        $('evDescEn').value = vid.descEn || '';
-        $('evArVid1').value = vid.arVid1 || '';
-        $('evArVid2').value = vid.arVid2 || '';
-        $('evEnVid1').value = vid.enVid1 || '';
-        $('evEnVid2').value = vid.enVid2 || '';
-        $('editVideoModal').classList.remove('hidden');
-    };
-
-    window.closeEditVideoModal = function () {
-        $('editVideoModal').classList.add('hidden');
-        editingVideoId = null;
-    };
-
-    window.saveEditedVideo = async function () {
-        if (!editingVideoId) return;
-        const title = $('evTitle').value.trim();
-        if (!title) return alert("يرجى إدخال عنوان الموضوع بالعربية");
-        const btn = $('saveEditVideoBtn');
-        btn.disabled = true;
-        try {
-            await updateDoc(doc(db, "videos", editingVideoId), {
-                title,
-                titleEn: $('evTitleEn').value.trim(),
-                descAr: $('evDescAr').value.trim(),
-                descEn: $('evDescEn').value.trim(),
-                arVid1: $('evArVid1').value.trim(),
-                arVid2: $('evArVid2').value.trim(),
-                enVid1: $('evEnVid1').value.trim(),
-                enVid2: $('evEnVid2').value.trim()
-            });
-            toast("تم تحديث بيانات الفيديو بنجاح", "success");
-            closeEditVideoModal();
-            loadAdminVideos();
-        } catch (e) {
-            console.error(e);
-            alert("حدث خطأ أثناء تحديث بيانات الفيديو.");
-        } finally {
-            btn.disabled = false;
-        }
-    };
-
     async function loadAdminVideos() {
         await loadSurveyDefaults();
         const snapshot = await getDocs(collection(db, "videos"));
@@ -2131,8 +2129,8 @@
         const sBody = $('adminSurveysList');
         const isSuper = adminRole === 'super';
         const onOff = (on, label) => `<span class="tag ${on ? 'tag-on' : 'tag-off'}">${label}</span>`;
-        const editVidBtn = (id) => `<button class="btn btn-warning btn-sm" onclick="openEditVideoModal('${id}')"><i class="fa-solid fa-video"></i> تعديل الفيديو</button>`;
-        const editQuizBtn = (id) => `<button class="btn btn-primary btn-sm" onclick="openSurveyEditor('${id}')"><i class="fa-solid fa-pen-to-square"></i> تعديل الاستبيان</button>`;
+        const editBtn = (id) => `<button class="btn btn-primary btn-sm" onclick="openSurveyEditor('${id}')"><i class="fa-solid fa-pen-to-square"></i> تعديل الاستبيان</button>`;
+        const videoEditBtn = (id) => `<button class="btn btn-outline btn-sm" onclick="openEditVideoModal('${id}')"><i class="fa-solid fa-film"></i> تعديل الفيديو</button>`;
         let rows = '', sRows = '';
         adminVideos.forEach(vid => {
             const pre = getVideoQuiz(vid, 'pre').length, post = getVideoQuiz(vid, 'post').length, cert = !!getVideoCert(vid), pass = getPassPercent(vid);
@@ -2142,7 +2140,7 @@
                     <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.arVid1 || 'لا يوجد')}</td>
                     <td style="font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:200px; white-space:nowrap;" dir="ltr">${escapeHtml(vid.enVid1 || 'لا يوجد')}</td>
                     <td style="white-space:nowrap;">${onOff(pre, 'قبلي ' + pre)} ${onOff(post, 'بعدي ' + post)} <span class="tag">نجاح ${pass}%</span> ${onOff(cert, cert ? 'شهادة' : 'بدون شهادة')}</td>
-                    <td style="white-space:nowrap; display:flex; gap:6px; flex-wrap:wrap;">${editVidBtn(vid.id)} ${editQuizBtn(vid.id)} ${isSuper ? `<button class="btn btn-danger btn-sm" onclick="deleteVideo('${vid.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ''}</td>
+                    <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap;">${videoEditBtn(vid.id)} ${editBtn(vid.id)} ${isSuper ? `<button class="btn btn-danger btn-sm" onclick="deleteVideo('${vid.id}')"><i class="fa-solid fa-trash"></i> حذف</button>` : ''}</td>
                 </tr>`;
             sRows += `
                 <tr>
@@ -2151,12 +2149,88 @@
                     <td>${onOff(post, post ? post + ' سؤال' : 'غير مفعل')}</td>
                     <td><span class="tag">${pass}%</span></td>
                     <td>${cert ? onOff(true, 'مفعلة') : `<button class="btn btn-outline btn-sm" style="border-color:var(--amber);color:var(--amber);" onclick="openSurveyEditor('${vid.id}','cert')"><i class="fa-solid fa-plus"></i> إضافة شهادة</button>`}</td>
-                    <td>${editQuizBtn(vid.id)}</td>
+                    <td>${editBtn(vid.id)}</td>
                 </tr>`;
         });
         tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;">لا توجد مواضيع تعليمية</td></tr>';
         sBody.innerHTML = sRows || '<tr><td colspan="6" style="text-align:center;">لا توجد مواضيع تعليمية</td></tr>';
     }
+
+    // ================= تعديل الموضوع وروابط الفيديو (المدير) =================
+    window.openEditVideoModal = function (videoId) {
+        if (!['super', 'sub'].includes(adminRole)) {
+            return toast("هذه الصلاحية متاحة للإدارة فقط", "error");
+        }
+        const v = adminVideos.find(x => x.id === videoId) || allVideos.find(x => x.id === videoId);
+        if (!v) return toast("لم يتم العثور على الموضوع", "error");
+
+        $('editVideoId').value = videoId;
+        $('editVideoTitle').value = v.title || '';
+        $('editVideoTitleEn').value = v.titleEn || '';
+        $('editVideoDescAr').value = v.descAr || '';
+        $('editVideoDescEn').value = v.descEn || '';
+        $('editVideoUrlAr1').value = v.arVid1 || v.urlAr1 || '';
+        $('editVideoUrlAr2').value = v.arVid2 || v.urlAr2 || '';
+        $('editVideoUrlEn1').value = v.enVid1 || v.urlEn1 || '';
+        $('editVideoUrlEn2').value = v.enVid2 || v.urlEn2 || '';
+
+        $('editVideoModal').classList.remove('hidden');
+        document.body.classList.add('no-scroll');
+    };
+
+    window.closeEditVideoModal = function () {
+        $('editVideoModal').classList.add('hidden');
+        document.body.classList.remove('no-scroll');
+    };
+
+    window.saveVideoEdit = async function () {
+        if (!['super', 'sub'].includes(adminRole)) {
+            return toast("غير مصرح لك بتعديل الموضوع", "error");
+        }
+        const id = $('editVideoId').value;
+        if (!id) return;
+        const title = $('editVideoTitle').value.trim();
+        if (!title) return toast("عنوان الموضوع مطلوب", "error");
+
+        const updates = {
+            title,
+            titleEn: $('editVideoTitleEn').value.trim(),
+            descAr: $('editVideoDescAr').value.trim(),
+            descEn: $('editVideoDescEn').value.trim(),
+            // استخدام أسماء الحقول الأصلية للتوافق مع بقية المنصة
+            arVid1: convertToEmbedUrl($('editVideoUrlAr1').value),
+            arVid2: convertToEmbedUrl($('editVideoUrlAr2').value),
+            enVid1: convertToEmbedUrl($('editVideoUrlEn1').value),
+            enVid2: convertToEmbedUrl($('editVideoUrlEn2').value)
+        };
+
+        const saveBtn = $('editVideoModal').querySelector('button.btn-success');
+        saveBtn.disabled = true;
+        try {
+            await updateDoc(doc(db, "videos", id), updates);
+
+            const updateLocal = list => {
+                const index = list.findIndex(x => x.id === id);
+                if (index >= 0) list[index] = { ...list[index], ...updates };
+            };
+            updateLocal(adminVideos);
+            updateLocal(allVideos);
+            if (currentVideo && currentVideo.id === id) {
+                currentVideo = { ...currentVideo, ...updates };
+                if (!$('videoModal').classList.contains('hidden')) setFrames(true);
+            }
+
+            closeEditVideoModal();
+            toast("تم تحديث الموضوع وروابط الفيديوهات بنجاح", "success");
+            await loadAdminVideos();
+            if (currentEmployee && !inAdminMode) await loadEmployeeDashboard();
+        } catch (e) {
+            console.error("saveVideoEdit:", e);
+            toast("تعذر حفظ التعديلات، تحقق من الاتصال وصلاحيات Firestore", "error");
+        } finally {
+            saveBtn.disabled = false;
+        }
+    };
 
     let newVideoCertOn = false;
     window.toggleNewVideoCert = function (force) {
@@ -2223,21 +2297,26 @@
     window.seedVideos = async function () {
         if (adminRole !== 'super') return;
         const defaultVideos = [{
-            title: "نظام أمان - الفيديوهات الأساسية",
-            titleEn: "AMAN System - Core Videos",
-            descAr: "شرح خطوات الإبلاغ عن الحوادث في نظام التبليغ الداخلي أمان.",
-            descEn: "Step-by-step guide to incident reporting in the AMAN internal reporting system.",
+            title: "الإبلاغ عن الحوادث وسلامة المرضى",
+            titleEn: "Incident Reporting & Patient Safety",
+            descAr: "تعرّف على أهمية الإبلاغ عن الحوادث والتصنيفات (حادث عام / حدث جسيم / حادث وشيك) وكيفية استخدام نظام أمان.",
+            descEn: "Learn about the importance of incident reporting, classifications (General / Sentinel / Near Miss) and how to use the AMAN system.",
+            // الروابط مرتبة حسب المطلوب: عربي 1، عربي 2، إنجليزي 1، إنجليزي 2
             arVid1: "https://drive.google.com/file/d/1adYogLpVMvaWTU0NbAGtCAQizFpjHMWp/preview",
             arVid2: "https://drive.google.com/file/d/1OkiFQ8rgNC_8J64SOEQ5733QEBCtbHPg/preview",
             enVid1: "https://drive.google.com/file/d/1KG-7wqnkOkGJPjcIlMORUIydzHj2mWYH/preview",
             enVid2: "https://drive.google.com/file/d/1em21GQoWian8DG36qyta-sHnNovzU-_A/preview",
+            preEnabled: true,
+            postEnabled: true,
+            passPercent: 80,
             preQuiz: clone(PRE_DEFAULT),
             postQuiz: clone(POST_DEFAULT),
-            passPercent: PASS_DEFAULT,
-            certificate: { enabled: true, title: "نظام أمان - الفيديوهات الأساسية", template: DEFAULT_CERT_TEMPLATE }
+            certificate: null
         }];
         try { for (const vid of defaultVideos) { await addDoc(collection(db, "videos"), vid); } toast("تمت الإضافة", 'success'); loadAdminVideos(); } catch (e) { console.error(e); }
     };
+
+    let editor = null;
 
     window.openSurveyEditor = function (target, tab) {
         const vid = adminVideos.find(v => v.id === target);
@@ -2517,7 +2596,7 @@
 
                 if (isSuper) {
                     const td = document.createElement('td');
-                    td.style.whiteSpace: 'nowrap';
+                    td.style.whiteSpace = 'nowrap';
 
                     const roleBtn = document.createElement('button');
                     roleBtn.className = e.isAdmin ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm';
@@ -2544,7 +2623,7 @@
     async function toggleEmployeeAdminRole(id, name, makeAdmin) {
         if (adminRole !== 'super') return;
         const msg = makeAdmin
-            ? `منح الموظف (${name}) صلاحية مدير لرؤية الإحصائيات وإضافة وتعديل مواضيع تعليمية جديدة؟`
+            ? `منح الموظف (${name}) صلاحية مدير لرؤية الإحصائيات وإضافة مواضيع تعليمية جديدة؟`
             : `سحب صلاحية المدير من (${name})؟`;
         if (!confirm(msg)) return;
         try {
