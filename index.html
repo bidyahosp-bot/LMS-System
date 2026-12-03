@@ -343,6 +343,16 @@
         @media (min-width: 768px) { .video-grid-inside { grid-template-columns: 1fr 1fr; } .video-grid-inside:has(> .video-frame-box:only-child), .video-grid-inside.single { grid-template-columns: 1fr; } }
         .video-frame-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #050b0c; }
         .video-frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .video-fullscreen-btn { position: absolute; z-index: 5; top: 10px; inset-inline-end: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: rgba(0,0,0,.72); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+        .video-fullscreen-btn:active { transform: scale(.97); }
+        .video-frame-box.is-fullscreen { position: fixed !important; inset: 0 !important; z-index: 3000 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; max-height: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #000 !important; }
+        .video-frame-box.is-fullscreen iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .video-frame-box.is-fullscreen .video-fullscreen-btn { top: max(12px, env(safe-area-inset-top)); inset-inline-end: max(12px, env(safe-area-inset-right)); }
+        @media (max-width: 767px) {
+            .video-frame-box { border-radius: 12px; }
+            .video-frame-box.is-fullscreen { position: fixed !important; }
+            .video-frame-box.is-fullscreen iframe { width: 100vw; height: 100dvh; }
+        }
 
         /* ============ Congrats ============ */
         #congratsModal { z-index: 1200; }
@@ -651,12 +661,32 @@
                 <button id="btn-en" onclick="switchVideoLang('en')"><i class="fa-solid fa-language"></i> <span data-ar="الفيديوهات الإنجليزية" data-en="English videos">الفيديوهات الإنجليزية</span></button>
             </div>
             <div id="videoGridAr" class="video-grid-inside">
-                <div class="video-frame-box"><iframe src="" id="arVid1" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-                <div class="video-frame-box"><iframe src="" id="arVid2" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+                <div class="video-frame-box">
+                    <button type="button" class="video-fullscreen-btn" onclick="toggleVideoFullscreen(this)" aria-label="تكبير الفيديو">
+                        <i class="fa-solid fa-expand"></i><span data-ar="ملء الشاشة" data-en="Full screen">ملء الشاشة</span>
+                    </button>
+                    <iframe src="" id="arVid1" title="Arabic video 1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+                <div class="video-frame-box">
+                    <button type="button" class="video-fullscreen-btn" onclick="toggleVideoFullscreen(this)" aria-label="تكبير الفيديو">
+                        <i class="fa-solid fa-expand"></i><span data-ar="ملء الشاشة" data-en="Full screen">ملء الشاشة</span>
+                    </button>
+                    <iframe src="" id="arVid2" title="Arabic video 2" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
             </div>
             <div id="videoGridEn" class="video-grid-inside hidden">
-                <div class="video-frame-box"><iframe src="" id="enVid1" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-                <div class="video-frame-box"><iframe src="" id="enVid2" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+                <div class="video-frame-box">
+                    <button type="button" class="video-fullscreen-btn" onclick="toggleVideoFullscreen(this)" aria-label="Expand video">
+                        <i class="fa-solid fa-expand"></i><span data-ar="ملء الشاشة" data-en="Full screen">ملء الشاشة</span>
+                    </button>
+                    <iframe src="" id="enVid1" title="English video 1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+                <div class="video-frame-box">
+                    <button type="button" class="video-fullscreen-btn" onclick="toggleVideoFullscreen(this)" aria-label="Expand video">
+                        <i class="fa-solid fa-expand"></i><span data-ar="ملء الشاشة" data-en="Full screen">ملء الشاشة</span>
+                    </button>
+                    <iframe src="" id="enVid2" title="English video 2" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
             </div>
             <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         </section>
@@ -1711,6 +1741,41 @@
 
     const STEP_INDEX = { pre: 0, preResult: 0, video: 1, post: 2, postResult: 3 };
     const SECTIONS = ['preQuizSection', 'preResultSection', 'videoSection', 'postResultSection', 'postQuizSection'];
+
+    // ================= تشغيل الفيديو بملء شاشة الهاتف =================
+    window.toggleVideoFullscreen = async function (button) {
+        const box = button && button.closest('.video-frame-box');
+        if (!box) return;
+
+        const isThisFullscreen = box.classList.contains('is-fullscreen');
+        if (isThisFullscreen) {
+            if (document.fullscreenElement && document.exitFullscreen) {
+                try { await document.exitFullscreen(); } catch (e) { console.warn('Fullscreen exit:', e); }
+            }
+            box.classList.remove('is-fullscreen');
+            document.body.classList.remove('no-scroll');
+            return;
+        }
+
+        // Close any other expanded player first.
+        document.querySelectorAll('.video-frame-box.is-fullscreen').forEach(el => el.classList.remove('is-fullscreen'));
+        box.classList.add('is-fullscreen');
+        document.body.classList.add('no-scroll');
+
+        // Native fullscreen where supported; CSS fullscreen is the mobile fallback
+        // (notably for browsers that do not expose the Fullscreen API).
+        if (box.requestFullscreen) {
+            try { await box.requestFullscreen(); }
+            catch (e) { console.info('Using CSS fullscreen fallback:', e); }
+        }
+    };
+
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+            document.querySelectorAll('.video-frame-box.is-fullscreen').forEach(el => el.classList.remove('is-fullscreen'));
+            document.body.classList.remove('no-scroll');
+        }
+    });
 
     function setFrames(restart) {
         // الحقول المعتمدة في قاعدة البيانات الحالية هي arVid1/arVid2/enVid1/enVid2.
