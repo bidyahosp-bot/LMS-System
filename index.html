@@ -1367,6 +1367,7 @@
             } else { $('loginError').style.display = 'block'; }
         } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
     };
+
     ;(async function restoreEmployeeSession() {
         const savedId = localStorage.getItem(SESSION_KEY);
         if (!savedId) return;
@@ -1442,7 +1443,6 @@
             $('updatePhoneModal').classList.add('hidden');
         } catch (e) { console.error(e); toast(t('phoneUpdateError'), 'error'); }
     };
-
     // ================= Quiz data helpers =================
     let surveyDefaults = { pre: PRE_DEFAULT, post: POST_DEFAULT };
 
@@ -1958,6 +1958,7 @@
     let adminVideos = [];
     let newTopicBuilder = { pre: [], post: [] };
     let editingVideoId = null;
+    let editor = null;
 
     function loadAdminDashboard() {
         renderNewTopicQuestions('pre');
@@ -2237,8 +2238,6 @@
         }];
         try { for (const vid of defaultVideos) { await addDoc(collection(db, "videos"), vid); } toast("تمت الإضافة", 'success'); loadAdminVideos(); } catch (e) { console.error(e); }
     };
-
-    let editor = null;
 
     window.openSurveyEditor = function (target, tab) {
         const vid = adminVideos.find(v => v.id === target);
