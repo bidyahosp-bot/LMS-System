@@ -19,7 +19,6 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
     <style>
-        /* ============ Design tokens ============ */
         :root {
             --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
             --font-body: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
@@ -104,7 +103,6 @@
         .txt-danger { color: var(--danger); }
         :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        /* ============ Buttons ============ */
         .btn { padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, border-color .2s, color .2s; color: var(--ink); background: var(--raised); line-height: 1.3; }
         .btn:hover { transform: translateY(-1px); }
         .btn:active { transform: translateY(1px) scale(.99); }
@@ -128,7 +126,6 @@
         .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
         .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 22px; }
 
-        /* ============ Surfaces ============ */
         .glass-card { background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
         .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
         .tag-on { background: var(--success-soft); color: var(--success); }
@@ -136,7 +133,6 @@
         .tag-amber { background: var(--amber-soft); color: var(--amber); }
         .tag-danger { background: var(--danger-soft); color: var(--danger); }
 
-        /* ============ Forms ============ */
         .form-control { width: 100%; padding: 13px 15px; margin: 8px 0; background: var(--input-bg); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--ink); font-size: 15px; transition: border-color .2s, box-shadow .2s; }
         textarea.form-control { min-height: 82px; resize: vertical; }
         .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
@@ -144,15 +140,12 @@
         select.form-control { cursor: pointer; }
         .field-label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 10px; }
 
-        /* ============ ECG motif ============ */
         .ecg { width: 100%; height: 70px; display: block; }
         .ecg path { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: ecgDraw 3.6s var(--ease) infinite; filter: drop-shadow(0 0 6px var(--accent-soft)); }
         @keyframes ecgDraw { 0% { stroke-dashoffset: 1100; } 55% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1100; } }
 
-        /* ============ Top controls (login) ============ */
         .top-controls { position: fixed; top: 18px; inset-inline-end: 18px; display: flex; gap: 8px; z-index: 50; }
 
-        /* ============ Login ============ */
         .login-shell { flex: 1; display: grid; grid-template-columns: 1fr; gap: 28px; align-items: center; max-width: 1160px; width: 100%; margin: 0 auto; padding: 84px 22px 40px; }
         @media (min-width: 960px) { .login-shell { grid-template-columns: 1.15fr 0.85fr; gap: 56px; padding-top: 60px; } }
         .login-hero { animation: rise .8s var(--ease) both; }
@@ -183,7 +176,6 @@
 
         @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
-        /* ============ Navbar ============ */
         .navbar { position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
         .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .user-chip { display: none; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
@@ -192,7 +184,6 @@
         @media (min-width: 720px) { .user-chip { display: inline-flex; } }
         .is-admin .js-lang { display: none !important; }
 
-        /* ============ Dashboard layout ============ */
         .dashboard { flex: 1; display: flex; flex-direction: column; }
         @media (min-width: 900px) { .dashboard { flex-direction: row; } }
         .sidebar { padding: 14px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-solid) 55%, transparent); display: flex; flex-direction: column; gap: 16px; }
@@ -214,7 +205,6 @@
         .page-head h2 { margin: 0 0 6px; font-size: 26px; }
         .page-head p { margin: 0 0 24px; color: var(--muted); line-height: 1.8; }
 
-        /* ============ Employee hero ============ */
         .hero-strip { display: grid; gap: 22px; grid-template-columns: 1fr; padding: 28px; margin-bottom: 30px; position: relative; overflow: hidden; animation: rise .6s var(--ease) both; }
         @media (min-width: 1000px) { .hero-strip { grid-template-columns: 1.4fr 1fr; align-items: center; } }
         .hero-strip h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 32px); }
@@ -226,7 +216,6 @@
         .mini-stat:nth-child(2) strong { color: var(--amber); }
         .mini-stat span { font-size: 12px; color: var(--muted); }
 
-        /* ============ Video cards ============ */
         .videos-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
         @media (min-width: 700px) { .videos-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
         .video-card { padding: 22px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; animation: rise .6s var(--ease) both; animation-delay: calc(var(--i) * .07s); }
@@ -257,7 +246,6 @@
         .skeleton { height: 210px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface) 0%, var(--raised) 50%, var(--surface) 100%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; border: 1px solid var(--line); }
         @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-        /* ============ Modals ============ */
         .modal-overlay { position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 14px; animation: fade .25s ease both; }
         .modal-content { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 24px; padding: 28px 22px; max-width: 1000px; width: 100%; max-height: 92vh; overflow-y: auto; position: relative; box-shadow: var(--shadow); animation: pop .35s var(--ease) both; }
         @media (min-width: 768px) { .modal-content { padding: 38px 42px; } }
@@ -267,7 +255,6 @@
         @keyframes fade { from { opacity: 0; } }
         @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 
-        /* ============ Learning flow stepper ============ */
         .stepper { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: s; }
         .stepper li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
         .stepper li::before { content: ''; position: absolute; top: 19px; inset-inline-start: calc(50% + 24px); width: calc(100% - 48px); height: 2px; background: var(--line); }
@@ -282,7 +269,6 @@
         .section-sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.8; }
         .video-desc-box { padding: 14px 18px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); margin-bottom: 16px; font-size: 14px; line-height: 1.8; color: var(--ink); }
 
-        /* ============ Quiz ============ */
         .quiz-progress { position: sticky; top: -28px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 0; margin-bottom: 8px; background: var(--surface-solid); font-size: 13px; font-weight: 600; color: var(--muted); }
         @media (min-width: 768px) { .quiz-progress { top: -38px; } }
         .quiz-progress .meter { height: 8px; }
@@ -311,7 +297,6 @@
         .q-exp { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--success-soft); border-inline-start: 4px solid var(--success); font-size: 14px; line-height: 1.8; }
         .q-exp strong { color: var(--success); }
 
-        /* ============ Results ============ */
         @property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
         .result-panel { text-align: center; padding: 10px 0 6px; animation: rise .5s var(--ease) both; }
         .result-panel h3 { font-size: 22px; margin: 4px 0 10px; }
@@ -335,7 +320,6 @@
         .notice i { color: var(--amber); margin-top: 5px; }
         .review-head { margin: 34px 0 14px; padding-top: 24px; border-top: 1px dashed var(--line-strong); }
 
-        /* ============ Video ============ */
         .video-tabs { display: flex; gap: 6px; margin-bottom: 20px; padding: 4px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--line); }
         .video-tabs button { flex: 1; padding: 11px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--muted); transition: .2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
         .video-tabs button.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); }
@@ -344,7 +328,6 @@
         .video-frame-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #050b0c; }
         .video-frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-        /* ============ Congrats ============ */
         #congratsModal { z-index: 1200; }
         .congrats-card { max-width: 480px; text-align: center; overflow: hidden; padding: 44px 30px 34px; }
         .congrats-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(400px 220px at 50% 0%, var(--amber-soft), transparent 70%); pointer-events: none; }
@@ -358,7 +341,6 @@
         .congrats-score { display: inline-flex; align-items: baseline; gap: 10px; margin-top: 18px; padding: 10px 20px; border-radius: 14px; background: var(--success-soft); color: var(--success); position: relative; }
         .congrats-score strong { font-family: var(--font-display); font-size: 24px; }
 
-        /* ============ Toast ============ */
         .toast-stack { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 2000; display: grid; gap: 10px; width: min(92vw, 420px); }
         .toast { display: flex; gap: 12px; align-items: center; padding: 13px 16px; border-radius: 14px; background: var(--surface-solid); border: 1px solid var(--line-strong); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; animation: rise .35s var(--ease) both; transition: opacity .35s, transform .35s; }
         .toast i { font-size: 17px; color: var(--accent); }
@@ -366,7 +348,6 @@
         .toast-error i { color: var(--danger); }
         .toast.out { opacity: 0; transform: translateY(8px); }
 
-        /* ============ Certificate tab ============ */
         .cert-list { display: grid; gap: 12px; margin-top: 18px; }
         .cert-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; flex-wrap: wrap; }
         .cert-item .ci-title { display: flex; align-items: center; gap: 12px; font-weight: 600; }
@@ -378,7 +359,6 @@
         .certificate-name { position: absolute; left: 15%; right: 15%; top: 44%; transform: translateY(-50%); text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 3vw, 42px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
         .certificate-date { position: absolute; right: 11.5%; bottom: 14%; width: 18%; text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(14px, 1.5vw, 22px); font-weight: 600; direction: ltr; }
 
-        /* ============ Admin ============ */
         .stats-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
         @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
         .stat-card { padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; gap: 16px; }
@@ -431,7 +411,6 @@
 </head>
 <body>
 
-<!-- Floating controls on the login screen -->
 <div class="top-controls" id="loginControls">
     <button class="btn pill-btn js-lang" onclick="toggleLanguage()"><i class="fa-solid fa-language"></i> <span>English</span></button>
     <button class="btn icon-btn js-theme" onclick="toggleTheme()" aria-label="Theme"><i class="fa-solid fa-sun"></i></button>
@@ -451,7 +430,6 @@
     </div>
 </nav>
 
-<!-- Login Screen -->
 <main id="loginView" class="login-shell">
     <section class="login-hero">
         <div class="brand-mark">
@@ -498,7 +476,6 @@
     </section>
 </main>
 
-<!-- Register Modal -->
 <div id="registerModal" class="modal-overlay hidden">
     <div class="modal-content" style="max-width: 480px;">
         <button class="modal-close" onclick="document.getElementById('registerModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
@@ -531,7 +508,6 @@
     </div>
 </div>
 
-<!-- Update Phone Modal -->
 <div id="updatePhoneModal" class="modal-overlay hidden">
     <div class="modal-content" style="max-width: 420px; text-align: center;">
         <button class="modal-close" onclick="document.getElementById('updatePhoneModal').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
@@ -544,7 +520,6 @@
     </div>
 </div>
 
-<!-- Edit Video Modal (Admin) -->
 <div id="editVideoModal" class="modal-overlay hidden">
     <div class="modal-content" style="max-width: 720px;">
         <button class="modal-close" onclick="closeEditVideoModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -595,7 +570,6 @@
     </div>
 </div>
 
-<!-- Employee View -->
 <div id="employeeView" class="dashboard hidden">
     <aside class="sidebar">
         <ul class="sidebar-menu" id="empMenu">
@@ -663,7 +637,6 @@
     </main>
 </div>
 
-<!-- Learning flow modal -->
 <div id="videoModal" class="modal-overlay hidden">
     <div class="modal-content">
         <button class="modal-close" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -677,7 +650,6 @@
             <li data-step="3"><span class="dot"><i class="fa-solid fa-award"></i></span><span data-ar="النتيجة" data-en="Result">النتيجة</span></li>
         </ol>
 
-        <!-- Pre Quiz -->
         <section id="preQuizSection" class="hidden">
             <h3 class="section-title"><i class="fa-solid fa-clipboard-question"></i> <span data-ar="التقييم القبلي (قبل الفيديو)" data-en="Pre-assessment (before the video)">التقييم القبلي (قبل الفيديو)</span></h3>
             <p class="section-sub" data-ar="أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة." data-en="Answer with what you know right now. This measures your knowledge before watching.">أجب عن الأسئلة التالية بما تعرفه الآن، فهي لقياس معرفتك قبل المشاهدة.</p>
@@ -686,13 +658,11 @@
             <button class="btn btn-primary btn-block btn-lg" onclick="submitPreQuiz()"><span data-ar="إرسال وعرض النتيجة" data-en="Submit and see my result">إرسال وعرض النتيجة</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         </section>
 
-        <!-- Pre Result -->
         <section id="preResultSection" class="hidden">
             <div class="result-panel" id="preResultBody"></div>
             <div class="btn-row"><button class="btn btn-primary btn-lg" onclick="goStep('video')"><i class="fa-solid fa-play"></i> <span data-ar="مشاهدة الفيديو الآن" data-en="Watch the video now">مشاهدة الفيديو الآن</span></button></div>
         </section>
 
-        <!-- Video -->
         <section id="videoSection" class="hidden">
             <h3 class="section-title"><i class="fa-solid fa-circle-play"></i> <span data-ar="شاهد الفيديو" data-en="Watch the video">شاهد الفيديو</span></h3>
             <p class="section-sub" data-ar="شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي." data-en="Watch the videos in full in your preferred language, then continue to the post-assessment.">شاهد الفيديوهات كاملة باللغة التي تفضلها، ثم انتقل للتقييم البعدي.</p>
@@ -712,12 +682,10 @@
             <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
         </section>
 
-        <!-- Post Result -->
         <section id="postResultSection" class="hidden">
             <div class="result-panel" id="postResultBody"></div>
         </section>
 
-        <!-- Post Quiz -->
         <section id="postQuizSection" class="hidden">
             <div id="postQuizHeader">
                 <h3 class="section-title"><i class="fa-solid fa-brain"></i> <span data-ar="التقييم البعدي (لقياس الاستفادة)" data-en="Post-assessment (measuring what you learned)">التقييم البعدي (لقياس الاستفادة)</span></h3>
@@ -733,7 +701,6 @@
     </div>
 </div>
 
-<!-- Congratulations popup -->
 <div id="congratsModal" class="modal-overlay hidden">
     <div class="modal-content congrats-card">
         <div class="confetti" id="confetti"></div>
@@ -742,7 +709,6 @@
     </div>
 </div>
 
-<!-- Admin View -->
 <div id="adminView" class="dashboard hidden">
     <aside class="sidebar">
         <ul class="sidebar-menu">
@@ -832,7 +798,6 @@
                     <label class="check-pill"><i class="fa-solid fa-bullseye"></i> درجة النجاح % <input type="number" id="newVideoPass" class="form-control" value="80" min="1" max="100" style="width:80px;margin:0;padding:6px;text-align:center;"></label>
                 </div>
 
-                <!-- منشئ الاستبيان الجديد الفارغ تماماً (نظام Google Form) -->
                 <div style="margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line-strong);">
                     <h4 style="margin: 0 0 6px; color: var(--accent);"><i class="fa-solid fa-file-circle-question"></i> إنشاء استبيان جديد مستقل (نظام Google Form)</h4>
                     <p class="muted" style="font-size: 13px; margin: 0 0 14px;">يبدأ هذا الاستبيان فارغاً تماماً (لا ينسخ أسئلة أي موضوع سابق). اكتب الأسئلة والخيارات وحدد الإجابة الصحيحة لكل سؤال في القبلي والبعدي.</p>
@@ -850,7 +815,6 @@
                     </div>
                 </div>
 
-                <!-- قسم رفع قالب الشهادة (PDF أو صورة) -->
                 <div id="newVideoCertBox" class="cert-form-box hidden">
                     <h4 style="margin:0 0 8px; color:var(--amber);"><i class="fa-solid fa-award"></i> قالب الشهادة الجاهز (ينقصه الاسم والتاريخ التلقائي)</h4>
                     <input type="text" id="newVideoCertTitle" class="form-control" placeholder="عنوان الشهادة (مثال: شهادة إتمام دورة ...)">
@@ -910,7 +874,6 @@
     </main>
 </div>
 
-<!-- Survey Editor Modal -->
 <div id="surveyEditorModal" class="modal-overlay hidden">
     <div class="modal-content">
         <button class="modal-close" onclick="closeSurveyEditor()"><i class="fa-solid fa-xmark"></i></button>
@@ -947,7 +910,7 @@
                 <p id="seCertFileStatus" class="muted" style="font-size:13px; margin:6px 0;"></p>
                 <label style="font-weight:600;">أو رابط صورة قالب الشهادة</label>
                 <input type="text" id="seCertTemplate" class="form-control" dir="ltr" placeholder="certificate-template.png">
-                <p class="muted" style="font-size: 13px; margin-top:0;">يُكتب اسم الموظف بالإنجليزية وتاريخ الإصدار على القالب تلقائياً.</p>
+                <p class="muted" style="font-size: 13px; margin-top:0;">يُكتب اسم الموظف وتاريخ الإصدار على القالب تلقائياً.</p>
                 <button class="btn btn-danger super-admin-only" onclick="setEditorCert(false)"><i class="fa-solid fa-trash"></i> إزالة الشهادة</button>
             </div>
         </div>
@@ -1250,7 +1213,6 @@
         applyLanguage();
     };
 
-    // ================= PDF / Image Certificate Upload Helper =================
     async function fileToCertificateDataUrl(file) {
         if (file.type === 'application/pdf') {
             if (!window.pdfjsLib) throw new Error("مكتبة قراءة PDF غير متاحة");
@@ -1311,7 +1273,6 @@
         }
     };
 
-    // ================= Auth & Login & Role Management =================
     const SESSION_KEY = 'lmsEmployeeId';
 
     window.switchLoginTab = function (tab) {
@@ -1389,7 +1350,7 @@
         }
     };
 
-        window.loginEmployee = async function () {
+    window.loginEmployee = async function () {
         const empId = $('loginEmpId').value.trim();
         const phone = $('loginPhone').value.trim();
         $('loginError').style.display = 'none';
@@ -1406,7 +1367,6 @@
             } else { $('loginError').style.display = 'block'; }
         } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
     };
-
     ;(async function restoreEmployeeSession() {
         const savedId = localStorage.getItem(SESSION_KEY);
         if (!savedId) return;
@@ -2630,16 +2590,3 @@
 </script>
 </body>
 </html>
-'), 'info');
-                showRegisterModal();
-                $('regEmpId').value = empId;
-                $('regPhone').value = phone;
-            } else { $('loginError').style.display = 'block'; }
-        } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
-    };
-
-    ;(async function restoreEmployeeSession() {
-        const savedId = localStorage.getItem(SESSION_KEY);
-        if (!savedId) return;
-        try {
-            const emp
