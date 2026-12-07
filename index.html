@@ -415,9 +415,6 @@
         .se-question .form-control { margin: 5px 0; padding: 10px 12px; font-size: 14px; }
         .se-grid { display: grid; grid-template-columns: 1fr; gap: 0 10px; }
         @media (min-width: 700px) { .se-grid { grid-template-columns: 1fr 1fr; } }
-        .se-language-labels { display:grid; grid-template-columns:1fr; gap:4px 10px; margin:8px 0 2px; color:var(--muted); font-size:12px; font-weight:700; }
-        @media (min-width:700px) { .se-language-labels { grid-template-columns:1fr 1fr; } }
-        .se-language-labels .en { direction:ltr; text-align:left; }
         .se-opt { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; align-items: center; }
         @media (min-width: 700px) { .se-opt { grid-template-columns: auto 1fr 1fr auto; } }
         .se-opt .se-opt-text-en { grid-column: 2; }
@@ -2392,8 +2389,10 @@
         const cert = getVideoCert(vid);
         editor = {
             target,
-            pre: clone(upgradeList(Array.isArray(vid.preQuiz) ? vid.preQuiz : [], 'pre')),
-            post: clone(upgradeList(Array.isArray(vid.postQuiz) ? vid.postQuiz : [], 'post')),
+            // Load the effective questions used by the learner: course-specific questions
+            // when present, otherwise the shared survey defaults (including built-in defaults).
+            pre: clone(getVideoQuiz(vid, 'pre')),
+            post: clone(getVideoQuiz(vid, 'post')),
             preEnabled: vid.preEnabled !== false,
             postEnabled: vid.postEnabled !== false,
             passPercent: getPassPercent(vid),
@@ -2462,19 +2461,17 @@
                         <button class="btn btn-danger btn-sm" onclick="removeSurveyQuestion('${kind}', ${i})"><i class="fa-solid fa-trash"></i> حذف</button>
                     </div>
                 </div>
-                <div class="se-language-labels"><span>نص السؤال بالعربية</span><span class="en">Question text in English</span></div>
                 <div class="se-grid">
-                    <input type="text" class="form-control se-q-text" aria-label="نص السؤال بالعربية" value="${escapeHtml(q.q || '')}" placeholder="اكتب السؤال باللغة العربية">
-                    <input type="text" class="form-control se-q-text-en" aria-label="Question text in English" dir="ltr" value="${escapeHtml(q.qEn || '')}" placeholder="Write the question in English">
+                    <input type="text" class="form-control se-q-text" value="${escapeHtml(q.q || '')}" placeholder="نص السؤال (عربي)">
+                    <input type="text" class="form-control se-q-text-en" dir="ltr" value="${escapeHtml(q.qEn || '')}" placeholder="Question text (English)">
                 </div>
-                <p class="muted" style="font-size:12px; margin:8px 0 4px;">الخيارات والإجابة الصحيحة — حدّد ${multi ? 'مربعات الإجابات الصحيحة' : 'دائرة الإجابة الصحيحة'}:</p>
-                <div class="se-language-labels"><span>الخيار باللغة العربية</span><span class="en">Option in English</span></div>
+                <p class="muted" style="font-size:12px; margin:8px 0 4px;">الخيارات بالعربية والإنجليزية (حدد ${multi ? 'المربعات بجانب الإجابات الصحيحة' : 'الدائرة بجانب الإجابة الصحيحة'}):</p>
                 ${opts}
                 ${multi ? '' : `<label class="se-opinion"><input type="radio" class="se-correct" name="se-${kind}-correct-${i}" value="-1" ${correct.length === 0 ? 'checked' : ''}> سؤال رأي (بدون إجابة صحيحة، لا يُحتسب في الدرجة)</label>`}
                 <button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addSurveyOption('${kind}', ${i})"><i class="fa-solid fa-plus"></i> إضافة خيار</button>
-                ${kind === 'post' ? `<div class="se-language-labels"><span>شرح الإجابة بالعربية (اختياري)</span><span class="en">Answer explanation in English (optional)</span></div><div class="se-grid">
-                    <input type="text" class="form-control se-exp" aria-label="شرح الإجابة بالعربية" value="${escapeHtml(q.exp || '')}" placeholder="اكتب شرح الإجابة بالعربية">
-                    <input type="text" class="form-control se-exp-en" aria-label="Answer explanation in English" dir="ltr" value="${escapeHtml(q.expEn || '')}" placeholder="Write the explanation in English">
+                ${kind === 'post' ? `<div class="se-grid" style="margin-top:8px;">
+                    <input type="text" class="form-control se-exp" value="${escapeHtml(q.exp || '')}" placeholder="الشرح بعد الإجابة (عربي) - اختياري">
+                    <input type="text" class="form-control se-exp-en" dir="ltr" value="${escapeHtml(q.expEn || '')}" placeholder="Explanation (English) - optional">
                 </div>` : ''}
             </div>`;
         }).join('');
