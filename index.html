@@ -316,10 +316,6 @@
         .result-panel { text-align: center; padding: 10px 0 6px; animation: rise .5s var(--ease) both; }
         .result-panel h3 { font-size: 22px; margin: 4px 0 10px; }
         .result-panel p { max-width: 560px; margin: 0 auto; line-height: 1.9; }
-        .rating-row { display:flex; gap:10px; margin:8px 0 18px; }
-        .rating-option input { position:absolute; opacity:0; }
-        .rating-option span { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--line); border-radius:12px; cursor:pointer; font-weight:700; background:var(--surface-solid); }
-        .rating-option input:checked + span { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
         .score-ring { --tone: var(--accent); width: 156px; height: 156px; border-radius: 50%; margin: 0 auto 18px; position: relative; display: grid; place-items: center; background: conic-gradient(var(--tone) calc(var(--p) * 1%), var(--line) 0); animation: ringIn 1.3s var(--ease) both; }
         .score-ring::before { content: ''; position: absolute; inset: 13px; border-radius: 50%; background: var(--surface-solid); }
         .score-ring > div { position: relative; }
@@ -419,6 +415,9 @@
         .se-question .form-control { margin: 5px 0; padding: 10px 12px; font-size: 14px; }
         .se-grid { display: grid; grid-template-columns: 1fr; gap: 0 10px; }
         @media (min-width: 700px) { .se-grid { grid-template-columns: 1fr 1fr; } }
+        .se-language-labels { display:grid; grid-template-columns:1fr; gap:4px 10px; margin:8px 0 2px; color:var(--muted); font-size:12px; font-weight:700; }
+        @media (min-width:700px) { .se-language-labels { grid-template-columns:1fr 1fr; } }
+        .se-language-labels .en { direction:ltr; text-align:left; }
         .se-opt { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; align-items: center; }
         @media (min-width: 700px) { .se-opt { grid-template-columns: auto 1fr 1fr auto; } }
         .se-opt .se-opt-text-en { grid-column: 2; }
@@ -637,7 +636,7 @@
             <li data-step="0"><span class="dot"><i class="fa-solid fa-clipboard-question"></i></span><span data-ar="التقييم القبلي" data-en="Pre-assessment">التقييم القبلي</span></li>
             <li data-step="1"><span class="dot"><i class="fa-solid fa-play"></i></span><span data-ar="المشاهدة" data-en="Watch">المشاهدة</span></li>
             <li data-step="2"><span class="dot"><i class="fa-solid fa-brain"></i></span><span data-ar="التقييم البعدي" data-en="Post-assessment">التقييم البعدي</span></li>
-            <li data-step="3"><span class="dot"><i class="fa-solid fa-star"></i></span><span data-ar="تقييم الرضا" data-en="Satisfaction">تقييم الرضا</span></li><li data-step="4"><span class="dot"><i class="fa-solid fa-award"></i></span><span data-ar="النتيجة" data-en="Result">النتيجة</span></li>
+            <li data-step="3"><span class="dot"><i class="fa-solid fa-award"></i></span><span data-ar="النتيجة" data-en="Result">النتيجة</span></li>
         </ol>
 
         <!-- Pre Quiz -->
@@ -693,19 +692,6 @@
                 </div>
             </div>
             <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
-        </section>
-
-        <!-- Satisfaction evaluation -->
-        <section id="satisfactionSection" class="hidden">
-            <h3 class="section-title"><i class="fa-solid fa-star"></i> <span data-ar="تقييم الرضا" data-en="Satisfaction evaluation">تقييم الرضا</span></h3>
-            <p class="section-sub" data-ar="قيّم الفيديو والأسئلة من 1 إلى 5. يمكنك إضافة تعليق اختياري." data-en="Rate the video and the questions from 1 to 5. Comments are optional.">قيّم الفيديو والأسئلة من 1 إلى 5. يمكنك إضافة تعليق اختياري.</p>
-            <label class="field-label" data-ar="رضاك عن الفيديو" data-en="Video satisfaction">رضاك عن الفيديو</label>
-            <div class="rating-row" id="videoRating"></div>
-            <label class="field-label" data-ar="رضاك عن الأسئلة" data-en="Question satisfaction">رضاك عن الأسئلة</label>
-            <div class="rating-row" id="questionRating"></div>
-            <label class="field-label" for="evaluationComment" data-ar="تعليق أو اقتراح (اختياري)" data-en="Comment or suggestion (optional)">تعليق أو اقتراح (اختياري)</label>
-            <textarea id="evaluationComment" class="form-control" maxlength="2000" rows="4"></textarea>
-            <button class="btn btn-success btn-block btn-lg" id="saveEvaluationBtn" onclick="saveEvaluation()"><span data-ar="حفظ التقييم وإنهاء الدورة" data-en="Save evaluation and finish course">حفظ التقييم وإنهاء الدورة</span></button>
         </section>
 
         <!-- Post Result -->
@@ -787,26 +773,14 @@
                             <option value="الصيادلة">الصيادلة</option>
                             <option value="الأسنان">الأسنان</option>
                         </select>
-                        <label style="font-weight:600;">الدورة:</label>
-                        <select class="form-control" id="courseFilter" onchange="renderAdminStatsTable()" style="width:auto;margin:0;padding:10px 14px;"><option value="all">جميع الدورات</option></select>
-                        <input class="form-control" id="commentSearch" oninput="renderAdminStatsTable()" placeholder="بحث في التعليقات" style="width:220px;margin:0;padding:10px 14px;">
                     </div>
                     <button class="btn btn-danger btn-sm hidden" id="clearStatsBtn" onclick="clearAllStats()">
                         <i class="fa-solid fa-broom"></i> تفريغ بيانات الإحصائيات
                     </button>
                 </div>
-                <div class="stats-grid" style="margin:12px 0 18px;">
-                    <div class="stat-card"><div><h3 id="avgPreScore">—</h3><p>متوسط التقييم القبلي</p></div></div>
-                    <div class="stat-card"><div><h3 id="avgPostScore">—</h3><p>متوسط التقييم البعدي</p></div></div>
-                    <div class="stat-card"><div><h3 id="avgScoreChange">—</h3><p>متوسط التغير بالنقاط</p></div></div>
-                    <div class="stat-card"><div><h3 id="improvedPercent">—</h3><p>نسبة التحسن في الدرجات</p></div></div>
-                    <div class="stat-card"><div><h3 id="knowledgeIndicator">—</h3><p>مؤشر المعرفة بعد الدورة</p></div></div>
-                    <div class="stat-card"><div><h3 id="avgSatisfaction">—</h3><p>متوسط الرضا (من 5)</p></div></div>
-                    <div class="stat-card"><div><h3 id="satisfactionDistribution">—</h3><p>توزيع تقييمات الرضا (1–5)</p></div></div>
-                </div>
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>المؤسسة</th><th>القسم</th><th>الدورة / المحاولة</th><th>قبلي</th><th>بعدي</th><th>التغير</th><th>الرضا فيديو / أسئلة</th><th>التعليق</th><th>الحالة</th></tr></thead>
+                        <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الاختبارات المجتازة</th><th>عدد المحاولات</th><th>آخر نتيجة</th></tr></thead>
                         <tbody id="adminStatsList"></tbody>
                     </table>
                 </div>
@@ -1188,7 +1162,7 @@
             viewCertBtn: "عرض الشهادة",
             issuedOn: "تاريخ الإصدار: {date}",
             themeDark: "الوضع الليلي", themeLight: "الوضع النهاري",
-            completed: "تم تسجيل إكمال الدورة بنجاح", rateCourse: "تقييم الدورة", rateBoth: "يرجى تقييم الفيديو والأسئلة",
+            completed: "تم تسجيل إكمال الدورة بنجاح"
         },
         en: {
             docTitle: "LMS System | Continuing Education Platform",
@@ -1233,7 +1207,7 @@
             viewCertBtn: "View certificate",
             issuedOn: "Issued on {date}",
             themeDark: "Night mode", themeLight: "Day mode",
-            completed: "Course completion recorded", rateCourse: "Rate the course", rateBoth: "Please rate both the video and the questions",
+            completed: "Course completion recorded"
         }
     };
     function t(key, vars = {}) {
@@ -1694,7 +1668,6 @@
     }
 
     function resultPassed(r, vid) {
-        if (r.preSubmitted || r.videoCompleted || r.postSubmitted || r.evaluationSaved) return r.completed === true && r.evaluationSaved === true && (typeof r.passed === 'boolean' ? r.passed : true);
         if (typeof r.passed === 'boolean') return r.passed;
         if (!r.completed) return false;
         if (!vid) return true;
@@ -1716,7 +1689,7 @@
             const snapshot = await getDocs(collection(db, "videos"));
             allVideos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
             const resSnapshot = await getDocs(query(collection(db, "results"), where("empId", "==", currentEmployee.id)));
-            employeeResults = resSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            employeeResults = resSnapshot.docs.map(d => d.data());
         } catch (e) { console.error(e); toast(t('dbError'), 'error'); }
         dashboardLoaded = true;
         renderEmployeeDashboard();
@@ -1769,8 +1742,8 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const STEP_INDEX = { pre: 0, preResult: 0, video: 1, post: 2, postResult: 3, satisfaction: 3, complete: 4 };
-    const SECTIONS = ['preQuizSection', 'preResultSection', 'videoSection', 'postResultSection', 'postQuizSection', 'satisfactionSection'];
+    const STEP_INDEX = { pre: 0, preResult: 0, video: 1, post: 2, postResult: 3 };
+    const SECTIONS = ['preQuizSection', 'preResultSection', 'videoSection', 'postResultSection', 'postQuizSection'];
 
     // ================= تشغيل الفيديو بملء شاشة الهاتف =================
     window.toggleVideoFullscreen = async function (button) {
@@ -1840,7 +1813,9 @@
         if (!currentVideo) return;
         const preList = getVideoQuiz(currentVideo, 'pre');
         const postList = getVideoQuiz(currentVideo, 'post');
-        flow = { step: 'pre', preList, postList, preResult: null, postResult: null, resultId: null, videoCompleted: false, attempt: employeeResults.filter(r => r.videoId === videoId).length + 1 };
+        const prior = employeeResults.find(r => r.videoId === videoId && r.preScore !== null && r.preScore !== undefined);
+        flow = { step: 'pre', preList, postList, preResult: null, postResult: null };
+        if (prior) flow.preResult = { score: prior.preScore, total: typeof prior.preTotal === 'number' ? prior.preTotal : scoredCount(preList) };
 
         $('playingVideoTitle').textContent = vidTitle(currentVideo);
         const desc = vidDesc(currentVideo);
@@ -1850,22 +1825,15 @@
 
         $('preQuizForm').innerHTML = '';
         $('postQuizForm').innerHTML = '';
-        ['arVid1','arVid2','enVid1','enVid2'].forEach(id => $(id).src = '');
+        setFrames(true);
         $('videoModal').classList.remove('hidden');
         document.body.classList.add('no-scroll');
-        goStep('pre');
+        goStep(preList.length === 0 || prior ? 'video' : 'pre');
     };
 
     window.goStep = function (step, keepAnswers = false) {
-        if (!flow) return;
-        if (step === 'preResult' && !flow.resultId) return;
-        if (step === 'video' && !flow.resultId) return toast(t('preRequired'), 'error');
-        if (step === 'post' && !flow.videoCompleted) return toast(t('videoRequired'), 'error');
-        if (step === 'satisfaction' && !flow.postResult) return toast(t('postRequired'), 'error');
-        if (step === 'complete' && !flow.evaluationSaved) return toast(t('evaluationRequired'), 'error');
-        if (step === 'video') setFrames(true);
         flow.step = step;
-        const show = { pre: ['preQuizSection'], preResult: ['preResultSection'], video: ['videoSection'], post: ['postQuizSection'], postResult: ['postResultSection'], satisfaction: ['satisfactionSection'], complete: ['postResultSection'] }[step].slice();
+        const show = { pre: ['preQuizSection'], preResult: ['preResultSection'], video: ['videoSection'], post: ['postQuizSection'], postResult: ['postResultSection'] }[step].slice();
         const reviewing = step === 'postResult' && flow.postResult && flow.postResult.passed && flow.postList.length > 0;
         if (reviewing) show.push('postQuizSection');
         SECTIONS.forEach(id => $(id).classList.toggle('hidden', !show.includes(id)));
@@ -1892,8 +1860,7 @@
             $('postQuizSub').textContent = t('postSub', { pass: getPassPercent(currentVideo) });
             renderQuizInto('postQuizForm', flow.postList, 'postQ', keepAnswers);
         }
-        if (s === 'satisfaction') renderSatisfaction();
-        if (s === 'postResult' || s === 'complete') {
+        if (s === 'postResult') {
             renderPostResult();
             if (flow.postResult.passed && flow.postList.length) {
                 renderQuizInto('postQuizForm', flow.postList, 'postQ', true);
@@ -1925,9 +1892,9 @@
                 <div><small>${t('change')}</small><b class="${d >= 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d}%</b></div></div>`;
         }
         const hasCert = !!getVideoCert(currentVideo);
-        html += `<div class="btn-row">` + (r.passed && flow.evaluationSaved
+        html += `<div class="btn-row">` + (r.passed
             ? `${hasCert ? `<button class="btn btn-primary" onclick="goToCertificate('${currentVideo.id}')"><i class="fa-solid fa-award"></i> ${t('viewCert')}</button>` : ''}<button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`
-            : !flow.evaluationSaved ? `<button class="btn btn-primary btn-lg" onclick="goStep('satisfaction')"><i class="fa-solid fa-star"></i> ${t('rateCourse')}</button>` : `<button class="btn btn-warning btn-lg" onclick="retryVideo()"><i class="fa-solid fa-rotate-left"></i> ${t('rewatch')}</button><button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`) + `</div>`;
+            : `<button class="btn btn-warning btn-lg" onclick="retryVideo()"><i class="fa-solid fa-rotate-left"></i> ${t('rewatch')}</button><button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`) + `</div>`;
         $('postResultBody').innerHTML = html;
     }
 
@@ -1939,17 +1906,11 @@
         await loadEmployeeDashboard();
     };
 
-    window.submitPreQuiz = async function () {
-        if (!currentEmployee || !flow || flow.step !== 'pre') return;
-        const g = flow.preList.length ? gradeQuiz(flow.preList, 'preQ') : { score: 0, total: 0 };
+    window.submitPreQuiz = function () {
+        const g = gradeQuiz(flow.preList, 'preQ');
         if (!g) return toast(t('answerAll'), 'error');
-        const now = new Date().toISOString();
-        const rec = { empId: currentEmployee.id, empName: currentEmployee.name, institution: currentEmployee.institution || '', dept: currentEmployee.dept || '', videoId: currentVideo.id, videoTitle: currentVideo.title, preScore: g.score, preTotal: g.total, prePercent: pct(g.score, g.total), preSubmitted: true, videoCompleted: false, postSubmitted: false, evaluationSaved: false, completed: false, passed: false, attempt: flow.attempt, lang: currentLang, startedAt: now, timestamp: now };
-        try {
-            const ref = await addDoc(collection(db, 'results'), rec);
-            flow.resultId = ref.id; flow.preResult = g; employeeResults.push({ id: ref.id, ...rec });
-            goStep('preResult');
-        } catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        flow.preResult = g;
+        goStep('preResult');
     };
 
     window.switchVideoLang = function (lang) {
@@ -1965,56 +1926,54 @@
         }
     };
 
-    window.retryVideo = function () { openVideo(currentVideo.id); };
+    window.retryVideo = function () {
+        flow.postResult = null;
+        setFrames(true);
+        goStep('video');
+    };
 
     window.finishVideo = async function () {
-        if (!flow || !flow.resultId || flow.step !== 'video') return;
-        try { await updateDoc(doc(db, 'results', flow.resultId), { videoCompleted: true, videoCompletedAt: new Date().toISOString() }); flow.videoCompleted = true; goStep('post'); }
-        catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        if (flow.postList.length === 0) {
+            flow.postResult = { score: 0, total: 0, percent: 100, passed: true, pass: getPassPercent(currentVideo) };
+            await saveResult();
+            goStep('postResult');
+            showCongrats();
+            return;
+        }
+        goStep('post');
     };
 
     window.submitPostQuiz = async function () {
-        if (!flow || !flow.resultId || !flow.videoCompleted || flow.step !== 'post') return;
-        const g = flow.postList.length ? gradeQuiz(flow.postList, 'postQ') : { score: 0, total: 0 };
+        const g = gradeQuiz(flow.postList, 'postQ');
         if (!g) return toast(t('answerAll'), 'error');
         const pass = getPassPercent(currentVideo);
         const percent = pct(g.score, g.total);
         flow.postResult = { ...g, percent, pass, passed: percent >= pass };
         const btn = $('submitPostBtn');
         btn.disabled = true;
-        try { await savePostResult(); goStep('satisfaction', true); } catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        await saveResult();
         btn.disabled = false;
+        goStep('postResult', true);
+        if (flow.postResult.passed) showCongrats();
     };
 
-    async function savePostResult() {
+    async function saveResult() {
         const r = flow.postResult;
-        await updateDoc(doc(db, 'results', flow.resultId), { postScore: r.score, postTotal: r.total, postPercent: r.percent, score: r.score, total: r.total, percent: r.percent, passPercent: r.pass, passed: r.passed, postSubmitted: true, postSubmittedAt: new Date().toISOString(), timestamp: new Date().toISOString() });
-        const item = employeeResults.find(x => x.id === flow.resultId);
-        if (item) Object.assign(item, { postScore: r.score, postTotal: r.total, postPercent: r.percent, score: r.score, total: r.total, percent: r.percent, passPercent: r.pass, passed: r.passed, postSubmitted: true });
+        const rec = {
+            empId: currentEmployee.id, empName: currentEmployee.name,
+            institution: currentEmployee.institution || '', dept: currentEmployee.dept || '',
+            videoId: currentVideo.id, videoTitle: currentVideo.title,
+            preScore: flow.preResult ? flow.preResult.score : null,
+            preTotal: flow.preResult ? flow.preResult.total : null,
+            score: r.score, total: r.total, percent: r.percent, passPercent: r.pass,
+            passed: r.passed, completed: r.passed,
+            attempt: employeeResults.filter(x => x.videoId === currentVideo.id).length + 1,
+            lang: currentLang, timestamp: new Date().toISOString()
+        };
+        try { await addDoc(collection(db, "results"), rec); }
+        catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        employeeResults.push(rec);
     }
-
-    function renderSatisfaction() {
-        const render = id => { const el = $(id); if (!el.dataset.ready) { el.innerHTML = [1,2,3,4,5].map(n => `<label class="rating-option"><input type="radio" name="${id}" value="${n}" required><span>${n}</span></label>`).join(''); el.dataset.ready = '1'; } };
-        render('videoRating'); render('questionRating');
-    }
-
-    window.saveEvaluation = async function () {
-        if (!flow || !flow.resultId || !flow.postResult || flow.step !== 'satisfaction') return;
-        const videoRating = Number(document.querySelector('input[name="videoRating"]:checked')?.value || 0);
-        const questionRating = Number(document.querySelector('input[name="questionRating"]:checked')?.value || 0);
-        if (videoRating < 1 || questionRating < 1) return toast(t('rateBoth'), 'error');
-        const evaluation = { videoRating, questionRating, average: (videoRating + questionRating) / 2, comment: $('evaluationComment').value.trim(), submittedAt: new Date().toISOString() };
-        const btn = $('saveEvaluationBtn'); btn.disabled = true;
-        try {
-            const completed = !!flow.postResult.passed;
-            await updateDoc(doc(db, 'results', flow.resultId), { evaluation, evaluationSaved: true, completed, completionStatus: completed ? 'complete' : 'assessment-failed', completedAt: completed ? new Date().toISOString() : null, timestamp: new Date().toISOString() });
-            flow.evaluationSaved = true;
-            const item = employeeResults.find(x => x.id === flow.resultId); if (item) Object.assign(item, { evaluation, evaluationSaved: true, completed });
-            goStep('complete');
-            if (completed) showCongrats();
-        } catch (e) { console.error(e); toast(t('saveError'), 'error'); }
-        finally { btn.disabled = false; }
-    };
 
     function showCongrats() {
         lastCongrats = { videoId: currentVideo.id, title: vidTitle(currentVideo), hasCert: !!getVideoCert(currentVideo), result: { ...flow.postResult } };
@@ -2059,7 +2018,7 @@
         return allVideos.map(vid => {
             const cert = getVideoCert(vid);
             if (!cert) return null;
-            const passes = employeeResults.filter(r => r.videoId === vid.id && ((['preSubmitted','videoCompleted','postSubmitted','evaluationSaved'].some(k => Object.prototype.hasOwnProperty.call(r,k)) ? r.completed === true && r.preSubmitted === true && r.videoCompleted === true && r.postSubmitted === true && r.evaluationSaved === true : !!r.completed) && resultPassed(r, vid)))
+            const passes = employeeResults.filter(r => r.videoId === vid.id && resultPassed(r, vid))
                 .sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
             if (passes.length === 0) return null;
             return { videoId: vid.id, ...cert, issuedAt: passes[0].timestamp };
@@ -2503,17 +2462,19 @@
                         <button class="btn btn-danger btn-sm" onclick="removeSurveyQuestion('${kind}', ${i})"><i class="fa-solid fa-trash"></i> حذف</button>
                     </div>
                 </div>
+                <div class="se-language-labels"><span>نص السؤال بالعربية</span><span class="en">Question text in English</span></div>
                 <div class="se-grid">
-                    <input type="text" class="form-control se-q-text" value="${escapeHtml(q.q || '')}" placeholder="نص السؤال (عربي)">
-                    <input type="text" class="form-control se-q-text-en" dir="ltr" value="${escapeHtml(q.qEn || '')}" placeholder="Question text (English)">
+                    <input type="text" class="form-control se-q-text" aria-label="نص السؤال بالعربية" value="${escapeHtml(q.q || '')}" placeholder="اكتب السؤال باللغة العربية">
+                    <input type="text" class="form-control se-q-text-en" aria-label="Question text in English" dir="ltr" value="${escapeHtml(q.qEn || '')}" placeholder="Write the question in English">
                 </div>
-                <p class="muted" style="font-size:12px; margin:8px 0 4px;">الخيارات بالعربية والإنجليزية (حدد ${multi ? 'المربعات بجانب الإجابات الصحيحة' : 'الدائرة بجانب الإجابة الصحيحة'}):</p>
+                <p class="muted" style="font-size:12px; margin:8px 0 4px;">الخيارات والإجابة الصحيحة — حدّد ${multi ? 'مربعات الإجابات الصحيحة' : 'دائرة الإجابة الصحيحة'}:</p>
+                <div class="se-language-labels"><span>الخيار باللغة العربية</span><span class="en">Option in English</span></div>
                 ${opts}
                 ${multi ? '' : `<label class="se-opinion"><input type="radio" class="se-correct" name="se-${kind}-correct-${i}" value="-1" ${correct.length === 0 ? 'checked' : ''}> سؤال رأي (بدون إجابة صحيحة، لا يُحتسب في الدرجة)</label>`}
                 <button class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="addSurveyOption('${kind}', ${i})"><i class="fa-solid fa-plus"></i> إضافة خيار</button>
-                ${kind === 'post' ? `<div class="se-grid" style="margin-top:8px;">
-                    <input type="text" class="form-control se-exp" value="${escapeHtml(q.exp || '')}" placeholder="الشرح بعد الإجابة (عربي) - اختياري">
-                    <input type="text" class="form-control se-exp-en" dir="ltr" value="${escapeHtml(q.expEn || '')}" placeholder="Explanation (English) - optional">
+                ${kind === 'post' ? `<div class="se-language-labels"><span>شرح الإجابة بالعربية (اختياري)</span><span class="en">Answer explanation in English (optional)</span></div><div class="se-grid">
+                    <input type="text" class="form-control se-exp" aria-label="شرح الإجابة بالعربية" value="${escapeHtml(q.exp || '')}" placeholder="اكتب شرح الإجابة بالعربية">
+                    <input type="text" class="form-control se-exp-en" aria-label="Answer explanation in English" dir="ltr" value="${escapeHtml(q.expEn || '')}" placeholder="Write the explanation in English">
                 </div>` : ''}
             </div>`;
         }).join('');
@@ -2624,7 +2585,7 @@
         finally { btn.disabled = false; }
     };
 
-    const adminPassed = (r) => { const staged = ['preSubmitted','videoCompleted','postSubmitted','evaluationSaved'].some(k => Object.prototype.hasOwnProperty.call(r,k)); return staged ? r.completed === true && r.preSubmitted === true && r.videoCompleted === true && r.postSubmitted === true && r.evaluationSaved === true && (typeof r.passed === 'boolean' ? r.passed : true) : (typeof r.passed === 'boolean' ? r.passed : !!r.completed); };
+    const adminPassed = (r) => typeof r.passed === 'boolean' ? r.passed : !!r.completed;
 
     async function loadAdminStats() {
         const empSnapshot = await getDocs(collection(db, "employees"));
@@ -2637,35 +2598,25 @@
     }
 
     window.renderAdminStatsTable = function () {
-        const filterInst = $('instFilter').value, filterDept = $('deptFilter').value;
-        const filterCourse = $('courseFilter')?.value || 'all', search = ($('commentSearch')?.value || '').trim().toLocaleLowerCase();
+        const filterInst = $('instFilter').value;
+        const filterDept = $('deptFilter').value;
         const tbody = $('adminStatsList');
-        const courseSelect = $('courseFilter');
-        if (courseSelect && courseSelect.options.length <= 1) {
-            [...new Map(allResults.map(r => [r.videoId, { id:r.videoId, title:r.videoTitle || r.videoId }])).values()].forEach(v => { const o=document.createElement('option');o.value=v.id;o.textContent=v.title;courseSelect.appendChild(o); });
-        }
-        const rowsData = allResults.filter(r => (filterInst === 'all' || r.institution === filterInst) && (filterDept === 'all' || r.dept === filterDept) && (filterCourse === 'all' || r.videoId === filterCourse) && (!search || String(r.evaluation?.comment || '').toLocaleLowerCase().includes(search)));
-        const pre = rowsData.filter(r => Number.isFinite(Number(r.prePercent)) && r.preSubmitted).map(r => Number(r.prePercent));
-        const post = rowsData.filter(r => Number.isFinite(Number(r.postPercent)) && r.postSubmitted).map(r => Number(r.postPercent));
-        const pairs = rowsData.filter(r => r.preSubmitted && r.postSubmitted && Number.isFinite(Number(r.prePercent)) && Number.isFinite(Number(r.postPercent))).map(r => Number(r.postPercent)-Number(r.prePercent));
-        const improved = pairs.filter(x => x > 0).length;
-        const evals = rowsData.filter(r => r.evaluationSaved && r.evaluation);
-        const sats = evals.flatMap(r => [Number(r.evaluation.videoRating),Number(r.evaluation.questionRating)]).filter(x => x >= 1 && x <= 5);
-        const avg = a => a.length ? `${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1)}%` : '—';
-        $('avgPreScore').textContent = avg(pre); $('avgPostScore').textContent = avg(post);
-        $('avgScoreChange').textContent = pairs.length ? `${(pairs.reduce((x,y)=>x+y,0)/pairs.length > 0 ? '+' : '')}${(pairs.reduce((x,y)=>x+y,0)/pairs.length).toFixed(1)}%` : '—';
-        $('improvedPercent').textContent = pairs.length ? `${Math.round(improved/pairs.length*100)}%` : '—';
-        $('knowledgeIndicator').textContent = avg(post);
-        $('avgSatisfaction').textContent = sats.length ? (sats.reduce((x,y)=>x+y,0)/sats.length).toFixed(2) : '—';
-        $('satisfactionDistribution').textContent = [1,2,3,4,5].map(n => `${n}:${sats.filter(x=>x===n).length}`).join(' ');
-        tbody.innerHTML = rowsData.slice().sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||''))).map(r => {
-            const before = r.preSubmitted && r.preTotal ? `${r.preScore}/${r.preTotal} (${r.prePercent ?? pct(r.preScore,r.preTotal)}%)` : '—';
-            const after = r.postSubmitted && r.postTotal ? `${r.postScore}/${r.postTotal} (${r.postPercent ?? pct(r.postScore,r.postTotal)}%)` : '—';
-            const delta = r.preSubmitted && r.postSubmitted ? Number(r.postPercent ?? 0)-Number(r.prePercent ?? 0) : null;
-            const ev = r.evaluation || {};
-            const state = r.completed === true && r.evaluationSaved ? 'اكتملت' : r.postSubmitted ? 'بانتظار التقييم' : r.videoCompleted ? 'بانتظار البعدي' : r.preSubmitted ? 'قيد التعلم' : '—';
-            return `<tr><td>${escapeHtml(r.empId||'')}</td><td>${escapeHtml(r.empName||'')}</td><td>${escapeHtml(r.institution||'-')}</td><td>${escapeHtml(r.dept||'-')}</td><td>${escapeHtml(r.videoTitle||r.videoId||'')} / ${Number(r.attempt||1)}</td><td>${escapeHtml(before)}</td><td>${escapeHtml(after)}</td><td>${delta===null?'—':`${delta>0?'+':''}${delta}%`}</td><td>${ev.videoRating||'—'} / ${ev.questionRating||'—'}</td><td>${escapeHtml(ev.comment||'')}</td><td>${state}</td></tr>`;
-        }).join('') || '<tr><td colspan="11" style="text-align:center;">لا توجد نتائج مطابقة للتصفية</td></tr>';
+        const empStats = {};
+        allResults.forEach(r => {
+            if (filterInst !== 'all' && r.institution !== filterInst) return;
+            if (filterDept !== 'all' && r.dept !== filterDept) return;
+            const s = empStats[r.empId] || (empStats[r.empId] = { name: r.empName, institution: r.institution || '-', dept: r.dept, attempts: 0, passed: new Set(), last: null });
+            s.attempts++;
+            if (adminPassed(r)) s.passed.add(r.videoId);
+            if (!s.last || String(r.timestamp || '') > String(s.last.timestamp || '')) s.last = r;
+        });
+        const rows = Object.keys(empStats).map(id => {
+            const s = empStats[id], l = s.last;
+            const score = typeof l.total === 'number' && l.total ? `${l.score}/${l.total} (${l.percent}%)` : String(l.score ?? '-');
+            const badge = adminPassed(l) ? '<span class="tag tag-on">ناجح</span>' : '<span class="tag tag-danger">لم يجتز</span>';
+            return `<tr><td>${escapeHtml(id)}</td><td>${escapeHtml(s.name)}</td><td><span class="tag tag-amber">${escapeHtml(s.institution)}</span></td><td><span class="tag">${escapeHtml(s.dept)}</span></td><td style="color:var(--success); font-weight:700;">${s.passed.size}</td><td>${s.attempts}</td><td style="white-space:nowrap;">${escapeHtml(score)} ${badge}</td></tr>`;
+        });
+        tbody.innerHTML = rows.join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة للتصفية</td></tr>';
     };
 
     window.clearAllStats = async function () {
