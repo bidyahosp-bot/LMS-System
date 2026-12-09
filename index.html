@@ -901,14 +901,24 @@
             <button id="seTab-cert" onclick="switchSurveyTab('cert')"><i class="fa-solid fa-award"></i> قالب الشهادة</button>
         </div>
 
+        <input type="file" id="surveyJsonImportFile" accept=".json,application/json" class="hidden" onchange="importSurveyJson(this)">
         <div id="sePanel-pre">
             <label class="check-pill" style="margin-bottom:15px;"><input type="checkbox" id="sePreEnabled"> تفعيل الاستبيان القبلي لهذا الموضوع</label>
+            <div class="video-tabs" style="margin:10px 0;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyPostSurveyToPre()"><i class="fa-solid fa-copy"></i> نسخ البعدي إلى القبلي واستبدال القديم</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportSurveyJson('pre')"><i class="fa-solid fa-download"></i> تصدير القبلي</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="chooseSurveyJsonImport('pre')"><i class="fa-solid fa-file-import"></i> استيراد ملف استبيان</button>
+            </div>
             <div id="sePreList"></div>
             <button class="btn btn-outline btn-block" onclick="addSurveyQuestion('pre')"><i class="fa-solid fa-plus"></i> إضافة سؤال قبلي</button>
         </div>
         <div id="sePanel-post" class="hidden">
             <label class="check-pill" style="margin-bottom:15px;"><input type="checkbox" id="sePostEnabled"> تفعيل الاستبيان البعدي لهذا الموضوع</label>
             <div class="pass-box" id="sePassBox"><i class="fa-solid fa-bullseye"></i> درجة النجاح المطلوبة للحصول على الشهادة: <input type="number" id="sePassPercent" class="form-control" min="1" max="100" value="80"> %</div>
+            <div class="video-tabs" style="margin:10px 0;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportSurveyJson('post')"><i class="fa-solid fa-download"></i> تصدير البعدي</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="chooseSurveyJsonImport('post')"><i class="fa-solid fa-file-import"></i> استيراد ملف استبيان</button>
+            </div>
             <div id="sePostList"></div>
             <button class="btn btn-outline btn-block" onclick="addSurveyQuestion('post')"><i class="fa-solid fa-plus"></i> إضافة سؤال بعدي</button>
         </div>
@@ -2415,6 +2425,69 @@
             $('seTab-' + x).classList.toggle('active', x === tab);
             $('sePanel-' + x).classList.toggle('hidden', x !== tab);
         });
+        if (tab === 'pre' || tab === 'post') editor.activeKind = tab;
+    };
+
+    // Copy the currently edited post-assessment into the pre-assessment.
+    // The old pre-assessment is replaced in the editor only; Firebase changes
+    // are made only after the administrator presses Save Changes.
+    window.copyPostSurveyToPre = function () {
+        if (!editor) return;
+        syncEditorFromDom();
+        if (!editor.post || !editor.post.length) return alert('لا توجد أسئلة في الاستبيان البعدي لنسخها.');
+        if (!confirm('سيتم استبدال جميع أسئلة الاستبيان القبلي الحالية بنسخة من الاستبيان البعدي المعدّل. لن يُحفظ التغيير في Firebase إلا بعد الضغط على «حفظ التعديلات». هل تريد المتابعة؟')) return;
+        editor.pre = clone(editor.post);
+        editor.preEnabled = true;
+        $('sePreEnabled').checked = true;
+        renderEditorQuestions('pre');
+        switchSurveyTab('pre');
+        toast('تم نسخ الاستبيان البعدي إلى القبلي. اضغط حفظ التعديلات لاعتماد النسخة.', 'success');
+    };
+
+    window.exportSurveyJson = function (kind) {
+        if (!editor) return;
+        syncEditorFromDom();
+        const questions = clone(editor[kind] || []);
+        const payload = {
+            format: 'bidiya-lms-survey', version: 1, kind,
+            title: kind === 'pre' ? 'Pre-assessment' : 'Post-assessment',
+            exportedAt: new Date().toISOString(), questions
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${kind}-survey-${editor.target || 'course'}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    window.chooseSurveyJsonImport = function (kind) {
+        if (!editor) return;
+        editor.importTarget = kind;
+        const input = $('surveyJsonImportFile');
+        input.value = ''; input.click();
+    };
+
+    window.importSurveyJson = async function (input) {
+        const file = input && input.files && input.files[0];
+        if (!file || !editor) return;
+        try {
+            const raw = JSON.parse(await file.text());
+            let questions = Array.isArray(raw) ? raw : (raw.questions || raw.items || raw.data || raw.preQuiz || raw.postQuiz);
+            if (!Array.isArray(questions)) throw new Error('لا توجد قائمة أسئلة معروفة داخل الملف.');
+            const kind = editor.importTarget || editor.activeKind || 'pre';
+            const normalized = upgradeList(questions, kind);
+            const err = validateQuestions(clone(normalized), kind === 'pre' ? 'الاستبيان القبلي' : 'الاستبيان البعدي');
+            if (err) throw new Error(err);
+            if (!confirm(`سيتم استبدال أسئلة الاستبيان ${kind === 'pre' ? 'القبلي' : 'البعدي'} الحالية بعدد ${normalized.length} سؤالاً بالأسئلة الموجودة في الملف. هل تريد المتابعة؟`)) return;
+            editor[kind] = clone(normalized);
+            renderEditorQuestions(kind);
+            switchSurveyTab(kind);
+            toast(`تم استيراد ${normalized.length} سؤالاً. اضغط حفظ التعديلات لاعتمادها.`, 'success');
+        } catch (e) {
+            console.error(e); alert('تعذر استيراد الاستبيان: ' + (e.message || 'تحقق من صيغة ملف JSON.'));
+        } finally { input.value = ''; }
     };
 
     function renderEditorCert() {
