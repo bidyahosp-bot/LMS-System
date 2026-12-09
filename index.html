@@ -2473,6 +2473,8 @@
         const file = input && input.files && input.files[0];
         if (!file || !editor) return;
         try {
+            // Preserve any edits currently visible in the editor before importing.
+            syncEditorFromDom();
             const raw = JSON.parse(await file.text());
             let questions = Array.isArray(raw) ? raw : (raw.questions || raw.items || raw.data || raw.preQuiz || raw.postQuiz);
             if (!Array.isArray(questions)) throw new Error('لا توجد قائمة أسئلة معروفة داخل الملف.');
@@ -2480,13 +2482,30 @@
             const normalized = upgradeList(questions, kind);
             const err = validateQuestions(clone(normalized), kind === 'pre' ? 'الاستبيان القبلي' : 'الاستبيان البعدي');
             if (err) throw new Error(err);
-            if (!confirm(`سيتم استبدال أسئلة الاستبيان ${kind === 'pre' ? 'القبلي' : 'البعدي'} الحالية بعدد ${normalized.length} سؤالاً بالأسئلة الموجودة في الملف. هل تريد المتابعة؟`)) return;
-            editor[kind] = clone(normalized);
+
+            const action = prompt(
+                `طريقة استيراد ${normalized.length} سؤالاً إلى الاستبيان ${kind === 'pre' ? 'القبلي' : 'البعدي'}:\n\nاكتبي 1 لإضافة الأسئلة الجديدة إلى نهاية الأسئلة الحالية مع الاحتفاظ بها.\nاكتبي 2 لاستبدال جميع الأسئلة الحالية بالأسئلة الموجودة في الملف.`,
+                '1'
+            );
+            if (action === null) return;
+            if (action.trim() !== '1' && action.trim() !== '2') throw new Error('اختيار غير صحيح. اكتبي 1 للإضافة أو 2 للاستبدال.');
+
+            const append = action.trim() === '1';
+            const existingCount = (editor[kind] || []).length;
+            if (append) {
+                editor[kind] = [...(editor[kind] || []), ...clone(normalized)];
+            } else {
+                if (!confirm(`تأكيد الاستبدال: سيتم حذف الأسئلة الحالية (${existingCount}) من محرر ${kind === 'pre' ? 'القبلي' : 'البعدي'} ووضع ${normalized.length} سؤالاً مكانها. هل تريدين المتابعة؟`)) return;
+                editor[kind] = clone(normalized);
+            }
             renderEditorQuestions(kind);
             switchSurveyTab(kind);
-            toast(`تم استيراد ${normalized.length} سؤالاً. اضغط حفظ التعديلات لاعتمادها.`, 'success');
+            const total = editor[kind].length;
+            toast(append
+                ? `تمت إضافة ${normalized.length} سؤالاً جديداً. أصبح المجموع ${total} سؤالاً. اضغطي حفظ التعديلات لاعتمادها.`
+                : `تم استبدال الأسئلة بـ ${normalized.length} سؤالاً. اضغطي حفظ التعديلات لاعتمادها.`, 'success');
         } catch (e) {
-            console.error(e); alert('تعذر استيراد الاستبيان: ' + (e.message || 'تحقق من صيغة ملف JSON.'));
+            console.error(e); alert('تعذر استيراد الاستبيان: ' + (e.message || 'تحققي من صيغة ملف JSON.'));
         } finally { input.value = ''; }
     };
 
