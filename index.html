@@ -588,6 +588,8 @@
             <option value="الأشعة" data-ar="الأشعة" data-en="Radiology">الأشعة</option>
             <option value="الصيادلة" data-ar="الصيادلة" data-en="Pharmacy">الصيادلة</option>
             <option value="الأسنان" data-ar="الأسنان" data-en="Dental">الأسنان</option>
+            <option value="التثقيف والتغذية" data-ar="التثقيف والتغذية" data-en="Health Education & Nutrition">التثقيف والتغذية</option>
+            <option value="العلاج الطبيعي" data-ar="العلاج الطبيعي" data-en="Physiotherapy">العلاج الطبيعي</option>
         </select>
         <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px;" onclick="registerNewEmployee()"><i class="fa-solid fa-check"></i> <span data-ar="تسجيل ودخول" data-en="Register and sign in">تسجيل ودخول</span></button>
     </div>
@@ -798,6 +800,26 @@
                 <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-circle-check"></i></span><div><h3 id="totalCompletions">0</h3><p>اختبارات مجتازة</p></div></div>
             </div>
             <div class="glass-card panel">
+                <h3>إحصائيات الأقسام</h3>
+                <p class="muted" style="margin-top:-6px;">عدد الموظفين المسجلين، وعدد من دخلوا الاختبارات، ومتوسط الدرجات والتحسن الفعلي من النتائج المحفوظة.</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>م</th><th>القسم</th><th>الموظفون المسجلون</th><th>دخلوا الاختبارات</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
+                        <tbody id="deptStatsSummary"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass-card panel">
+                <h3>إحصائيات المستشفيات والمراكز الصحية</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>م</th><th>المؤسسة الصحية</th><th>الموظفون المسجلون</th><th>دخلوا الاختبارات</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
+                        <tbody id="instStatsSummary"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass-card panel">
+                <h3>تفاصيل نتائج الموظفين — آخر محاولة لكل موضوع</h3>
                 <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap;">
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                         <label style="font-weight: 600;">المستشفى / المركز:</label>
@@ -821,6 +843,8 @@
                             <option value="الأشعة">الأشعة</option>
                             <option value="الصيادلة">الصيادلة</option>
                             <option value="الأسنان">الأسنان</option>
+                            <option value="التثقيف والتغذية">التثقيف والتغذية</option>
+                            <option value="العلاج الطبيعي">العلاج الطبيعي</option>
                         </select>
                     </div>
                     <button class="btn btn-danger btn-sm hidden" id="clearStatsBtn" onclick="clearAllStats()">
@@ -829,7 +853,7 @@
                 </div>
                 <div class="table-responsive">
                     <table>
-                        <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الاختبارات المجتازة</th><th>عدد المحاولات</th><th>آخر نتيجة</th></tr></thead>
+                        <thead><tr><th>م</th><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الموضوع</th><th>درجة القبلي</th><th>درجة البعدي</th><th>التحسن</th><th>عدد المحاولات</th><th>حالة آخر محاولة</th></tr></thead>
                         <tbody id="adminStatsList"></tbody>
                     </table>
                 </div>
@@ -933,7 +957,7 @@
             <div class="glass-card panel">
                 <h3>عدد المسجلين: <span id="registeredEmpCount">0</span></h3>
                 <div class="table-responsive"><table>
-                    <thead><tr><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الهاتف</th><th>الصلاحية</th><th class="super-admin-only">إجراءات</th></tr></thead>
+                    <thead><tr><th>م</th><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الهاتف</th><th>الصلاحية</th><th class="super-admin-only">إجراءات</th></tr></thead>
                     <tbody id="adminEmpList"><tr><td colspan="7" style="text-align:center;">جاري التحميل...</td></tr></tbody>
                 </table></div>
             </div>
@@ -2728,36 +2752,132 @@
 
     const adminPassed = (r) => typeof r.passed === 'boolean' ? r.passed : !!r.completed;
 
+    let allAdminEmployees = [];
+
     async function loadAdminStats() {
-        const empSnapshot = await getDocs(collection(db, "employees"));
-        $('totalEmpCount').textContent = empSnapshot.size;
-        const resultsSnapshot = await getDocs(collection(db, "results"));
-        allResults = resultsSnapshot.docs.map(d => d.data());
-        $('activeEmpCount').textContent = new Set(allResults.map(r => r.empId)).size;
+        const [empSnapshot, resultsSnapshot] = await Promise.all([
+            getDocs(collection(db, "employees")),
+            getDocs(collection(db, "results"))
+        ]);
+        allAdminEmployees = empSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        allResults = resultsSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        $('totalEmpCount').textContent = allAdminEmployees.length;
+        $('activeEmpCount').textContent = new Set(allResults.map(r => r.empId).filter(Boolean)).size;
         $('totalCompletions').textContent = allResults.filter(adminPassed).length;
         renderAdminStatsTable();
+    }
+
+    const ADMIN_DEPARTMENTS = [
+        "الإدارة", "السجلات الطبية", "الأطباء", "التمريض", "التضميد",
+        "المختبرات", "الأشعة", "الصيادلة", "الأسنان",
+        "التثقيف والتغذية", "العلاج الطبيعي"
+    ];
+    const ADMIN_INSTITUTIONS = Object.keys(INSTITUTIONS_MAP);
+
+    function adminScorePercent(score, total) {
+        if (score === null || score === undefined || total === null || total === undefined || Number(total) <= 0) return null;
+        return (Number(score) / Number(total)) * 100;
+    }
+    function adminFmtPercent(v) {
+        return v === null || !Number.isFinite(v) ? '—' : `${v.toFixed(1)}%`;
+    }
+    function adminAverage(values) {
+        const valid = values.filter(v => v !== null && Number.isFinite(v));
+        return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+    }
+    function adminImprovement(r) {
+        const pre = adminScorePercent(r.preScore, r.preTotal);
+        const post = adminScorePercent(r.score, r.total);
+        return pre === null || post === null ? null : post - pre;
+    }
+    function adminSummaryRows(type, names, employees, results) {
+        const body = $(type === 'dept' ? 'deptStatsSummary' : 'instStatsSummary');
+        body.innerHTML = names.map((name, i) => {
+            const empIds = new Set(employees.filter(e => (type === 'dept' ? e.dept : e.institution) === name).map(e => e.id));
+            const enrolled = empIds.size;
+            const groupResults = results.filter(r => (type === 'dept' ? r.dept : r.institution) === name);
+            const participants = new Set(groupResults.map(r => r.empId).filter(Boolean)).size;
+            const latestByPersonTopic = new Map();
+            groupResults.forEach(r => {
+                const key = `${r.empId || ''}::${r.videoId || r.videoTitle || ''}`;
+                const prev = latestByPersonTopic.get(key);
+                if (!prev || String(r.timestamp || '') > String(prev.timestamp || '')) latestByPersonTopic.set(key, r);
+            });
+            const latest = [...latestByPersonTopic.values()];
+            const preAvg = adminAverage(latest.map(r => adminScorePercent(r.preScore, r.preTotal)));
+            const postAvg = adminAverage(latest.map(r => adminScorePercent(r.score, r.total)));
+            const improveAvg = adminAverage(latest.map(adminImprovement));
+            const improvementText = improveAvg === null ? '—' : `${improveAvg > 0 ? '+' : ''}${improveAvg.toFixed(1)} نقطة`;
+            return `<tr>
+                <td>${i + 1}</td><td>${escapeHtml(name)}</td><td>${enrolled}</td><td>${participants}</td>
+                <td>${adminFmtPercent(preAvg)}</td><td>${adminFmtPercent(postAvg)}</td>
+                <td style="font-weight:700;color:${improveAvg === null ? 'var(--muted)' : improveAvg >= 0 ? 'var(--success)' : 'var(--danger)'}">${improvementText}</td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="7">لا توجد بيانات</td></tr>';
     }
 
     window.renderAdminStatsTable = function () {
         const filterInst = $('instFilter').value;
         const filterDept = $('deptFilter').value;
         const tbody = $('adminStatsList');
-        const empStats = {};
-        allResults.forEach(r => {
-            if (filterInst !== 'all' && r.institution !== filterInst) return;
-            if (filterDept !== 'all' && r.dept !== filterDept) return;
-            const s = empStats[r.empId] || (empStats[r.empId] = { name: r.empName, institution: r.institution || '-', dept: r.dept, attempts: 0, passed: new Set(), last: null });
-            s.attempts++;
-            if (adminPassed(r)) s.passed.add(r.videoId);
-            if (!s.last || String(r.timestamp || '') > String(s.last.timestamp || '')) s.last = r;
+
+        const filteredEmployees = allAdminEmployees.filter(e =>
+            (filterInst === 'all' || e.institution === filterInst) &&
+            (filterDept === 'all' || e.dept === filterDept)
+        );
+        const filteredResults = allResults.filter(r =>
+            (filterInst === 'all' || r.institution === filterInst) &&
+            (filterDept === 'all' || r.dept === filterDept)
+        );
+
+        adminSummaryRows('dept', ADMIN_DEPARTMENTS, allAdminEmployees, allResults);
+        adminSummaryRows('inst', ADMIN_INSTITUTIONS, allAdminEmployees, allResults);
+
+        // Show one record per employee and course, using the most recent saved attempt.
+        const groups = new Map();
+        filteredResults.forEach(r => {
+            const key = `${r.empId || ''}::${r.videoId || r.videoTitle || 'unknown'}`;
+            const current = groups.get(key);
+            if (!current) groups.set(key, { latest: r, attempts: 1 });
+            else {
+                current.attempts++;
+                if (String(r.timestamp || '') > String(current.latest.timestamp || '')) current.latest = r;
+            }
         });
-        const rows = Object.keys(empStats).map(id => {
-            const s = empStats[id], l = s.last;
-            const score = typeof l.total === 'number' && l.total ? `${l.score}/${l.total} (${l.percent}%)` : String(l.score ?? '-');
-            const badge = adminPassed(l) ? '<span class="tag tag-on">ناجح</span>' : '<span class="tag tag-danger">لم يجتز</span>';
-            return `<tr><td>${escapeHtml(id)}</td><td>${escapeHtml(s.name)}</td><td><span class="tag tag-amber">${escapeHtml(s.institution)}</span></td><td><span class="tag">${escapeHtml(s.dept)}</span></td><td style="color:var(--success); font-weight:700;">${s.passed.size}</td><td>${s.attempts}</td><td style="white-space:nowrap;">${escapeHtml(score)} ${badge}</td></tr>`;
+
+        // Include registered employees who have not submitted a post-assessment yet.
+        const rows = [...groups.values()].sort((a, b) =>
+            String(a.latest.institution || '').localeCompare(String(b.latest.institution || ''), 'ar') ||
+            String(a.latest.dept || '').localeCompare(String(b.latest.dept || ''), 'ar') ||
+            String(a.latest.empName || '').localeCompare(String(b.latest.empName || ''), 'ar')
+        );
+        const htmlRows = rows.map((item, i) => {
+            const r = item.latest;
+            const pre = r.preScore !== null && r.preScore !== undefined && r.preTotal
+                ? `${r.preScore}/${r.preTotal} (${adminFmtPercent(adminScorePercent(r.preScore, r.preTotal))})` : 'غير محفوظ';
+            const post = r.score !== null && r.score !== undefined && r.total
+                ? `${r.score}/${r.total} (${adminFmtPercent(adminScorePercent(r.score, r.total))})` : 'غير محفوظ';
+            const delta = adminImprovement(r);
+            const deltaText = delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(1)} نقطة`;
+            const deltaColor = delta === null ? 'var(--muted)' : delta >= 0 ? 'var(--success)' : 'var(--danger)';
+            const badge = adminPassed(r) ? '<span class="tag tag-on">ناجح</span>' : '<span class="tag tag-danger">لم يجتز</span>';
+            return `<tr>
+                <td>${i + 1}</td>
+                <td>${escapeHtml(r.empId || '-')}</td>
+                <td>${escapeHtml(r.empName || '-')}</td>
+                <td>${escapeHtml(r.institution || '-')}</td>
+                <td>${escapeHtml(r.dept || '-')}</td>
+                <td>${escapeHtml(r.videoTitle || '-')}</td>
+                <td>${pre}</td><td>${post}</td>
+                <td style="font-weight:700;color:${deltaColor}">${deltaText}</td>
+                <td>${item.attempts}</td><td>${badge}</td>
+            </tr>`;
         });
-        tbody.innerHTML = rows.join('') || '<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة للتصفية</td></tr>';
+        tbody.innerHTML = htmlRows.join('') || '<tr><td colspan="11" style="text-align:center;">لا توجد نتائج محفوظة مطابقة للتصفية</td></tr>';
+
+        // Keep employee directory count independent from assessment participation.
+        if (filteredEmployees.length && $('registeredEmpCount')) $('registeredEmpCount').textContent = allAdminEmployees.length;
     };
 
     window.clearAllStats = async function () {
@@ -2790,10 +2910,10 @@
             $('registeredEmpCount').textContent = snap.size;
             const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
                 .sort((a, b) => (b.registeredAt || '').localeCompare(a.registeredAt || ''));
-            tbody.innerHTML = rows.length ? '' : '<tr><td colspan="7" style="text-align:center;">لا يوجد موظفون مسجلون بعد</td></tr>';
-            rows.forEach(e => {
+            tbody.innerHTML = rows.length ? '' : '<tr><td colspan="8" style="text-align:center;">لا يوجد موظفون مسجلون بعد</td></tr>';
+            rows.forEach((e, index) => {
                 const tr = document.createElement('tr');
-                [e.id, e.name, e.institution || '-', e.dept, e.phone].forEach(v => {
+                [index + 1, e.id, e.name, e.institution || '-', e.dept, e.phone].forEach(v => {
                     const td = document.createElement('td');
                     td.textContent = v || '-';
                     tr.appendChild(td);
