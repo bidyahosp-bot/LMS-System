@@ -385,8 +385,60 @@
 
         .certificate-image-wrap { position: relative; width: 100%; max-width: 1200px; margin: 20px auto 0; aspect-ratio: 2000 / 1414; background: #fff; overflow: hidden; border-radius: 6px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
         .certificate-template { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-        .certificate-name { position: absolute; left: 15%; right: 15%; top: 44%; transform: translateY(-50%); text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(20px, 3vw, 42px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-        .certificate-date { position: absolute; right: 11.5%; bottom: 14%; width: 18%; text-align: center; color: #0e3a73; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(14px, 1.5vw, 22px); font-weight: 600; direction: ltr; }
+        .certificate-name {
+            position: absolute;
+            left: 14%;
+            right: 14%;
+            top: 43.5%;
+            transform: translateY(-50%);
+            text-align: center;
+            color: #0e3a73;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(15px, 2.25vw, 32px);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: .01em;
+            overflow-wrap: normal;
+            word-break: normal;
+            text-wrap: balance;
+            max-height: 2.35em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .certificate-date {
+            position: absolute;
+            right: 6.5%;
+            bottom: 8.2%;
+            width: 23%;
+            text-align: center;
+            color: #0e3a73;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(10px, 1.05vw, 15px);
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: .015em;
+            white-space: nowrap;
+            direction: ltr;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 600px) {
+            .certificate-name {
+                left: 12%;
+                right: 12%;
+                top: 43.5%;
+                font-size: clamp(13px, 3.2vw, 20px);
+                line-height: 1.1;
+                max-height: 2.2em;
+            }
+            .certificate-date {
+                right: 5.5%;
+                bottom: 8%;
+                width: 25%;
+                font-size: clamp(9px, 2vw, 12px);
+            }
+        }
 
         /* ============ Admin ============ */
         .stats-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
@@ -2148,6 +2200,12 @@
         $('certTemplateImg').src = c.template;
         $('certName').dir = isLatin ? 'ltr' : 'rtl';
         $('certName').textContent = empName;
+        // Keep long employee names balanced and readable on narrow certificate previews.
+        const certNameEl = $('certName');
+        const nameLength = [...empName].length;
+        certNameEl.style.fontSize = nameLength > 30 ? 'clamp(12px, 1.8vw, 25px)'
+            : nameLength > 23 ? 'clamp(13px, 2vw, 28px)'
+            : nameLength > 17 ? 'clamp(14px, 2.15vw, 30px)' : '';
         $('certDate').textContent = fmtDate(c.issuedAt);
         $('certificateArea').classList.remove('hidden');
         if (shouldScroll) $('certificateArea').scrollIntoView({ behavior: 'smooth' });
