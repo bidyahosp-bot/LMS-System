@@ -341,17 +341,44 @@
         .video-tabs button.active { background: var(--surface-solid); color: var(--accent); box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); }
         .video-grid-inside { display: grid; grid-template-columns: 1fr; gap: 16px; }
         @media (min-width: 768px) { .video-grid-inside { grid-template-columns: 1fr 1fr; } .video-grid-inside:has(> .video-frame-box:only-child), .video-grid-inside.single { grid-template-columns: 1fr; } }
-        .video-frame-box { position: relative; padding-bottom: 56.25%; height: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #050b0c; }
-        .video-frame-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .video-frame-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            min-height: 0;
+            padding: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: #050b0c;
+            isolation: isolate;
+            -webkit-transform: translateZ(0);
+        }
+        @supports not (aspect-ratio: 16 / 9) {
+            .video-frame-box { height: 0; padding-bottom: 56.25%; }
+        }
+        .video-frame-box iframe {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            border: 0;
+            background: #000;
+            -webkit-overflow-scrolling: touch;
+        }
         .video-fullscreen-btn { position: absolute; z-index: 5; top: 10px; inset-inline-end: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: rgba(0,0,0,.72); color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
         .video-fullscreen-btn:active { transform: scale(.97); }
-        .video-frame-box.is-fullscreen { position: fixed !important; inset: 0 !important; z-index: 3000 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; max-height: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #000 !important; }
-        .video-frame-box.is-fullscreen iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .video-frame-box.is-fullscreen { position: fixed !important; inset: 0 !important; z-index: 3000 !important; width: 100vw !important; height: 100vh !important; height: 100svh !important; height: 100dvh !important; max-width: none !important; max-height: none !important; min-height: 0 !important; aspect-ratio: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #000 !important; }
+        .video-frame-box.is-fullscreen iframe { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
         .video-frame-box.is-fullscreen .video-fullscreen-btn { top: max(12px, env(safe-area-inset-top)); inset-inline-end: max(12px, env(safe-area-inset-right)); }
         @media (max-width: 767px) {
             .video-frame-box { border-radius: 12px; }
-            .video-frame-box.is-fullscreen { position: fixed !important; }
-            .video-frame-box.is-fullscreen iframe { width: 100vw; height: 100dvh; }
+            .video-frame-box.is-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; height: 100svh !important; height: 100dvh !important; }
+            .video-frame-box.is-fullscreen iframe { width: 100vw !important; height: 100% !important; }
         }
 
         /* ============ Congrats ============ */
@@ -642,6 +669,7 @@
             <option value="الأسنان" data-ar="الأسنان" data-en="Dental">الأسنان</option>
             <option value="التثقيف والتغذية" data-ar="التثقيف والتغذية" data-en="Health Education & Nutrition">التثقيف والتغذية</option>
             <option value="العلاج الطبيعي" data-ar="العلاج الطبيعي" data-en="Physiotherapy">العلاج الطبيعي</option>
+            <option value="التعقيم CSSD" data-ar="التعقيم CSSD" data-en="Sterilization (CSSD)">التعقيم CSSD</option>
         </select>
         <button class="btn btn-primary btn-block btn-lg" style="margin-top:16px;" onclick="registerNewEmployee()"><i class="fa-solid fa-check"></i> <span data-ar="تسجيل ودخول" data-en="Register and sign in">تسجيل ودخول</span></button>
     </div>
@@ -794,7 +822,8 @@
                     <iframe src="" id="enVid2" title="English video 2" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen webkitallowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>
                 </div>
             </div>
-            <button class="btn btn-warning btn-block btn-lg" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
+            <button class="btn btn-warning btn-block btn-lg" id="finishVideoBtn" style="margin-top: 26px;" onclick="finishVideo()"><span data-ar="شاهدت الفيديو، الانتقال للتقييم البعدي" data-en="I've watched it, go to the post-assessment">شاهدت الفيديو، الانتقال للتقييم البعدي</span> <i class="fa-solid fa-arrow-left flip-ltr"></i></button>
+            <button class="btn btn-outline btn-block hidden" id="retakeFromVideoBtn" style="margin-top: 12px;" onclick="retakeVideo()"><i class="fa-solid fa-rotate"></i> <span data-ar="هل تريد إعادة الاختبار؟ ابدأ من جديد" data-en="Would you like to retake the assessment? Start again">هل تريد إعادة الاختبار؟ ابدأ من جديد</span></button>
         </section>
 
         <!-- Post Result -->
@@ -897,6 +926,7 @@
                             <option value="الأسنان">الأسنان</option>
                             <option value="التثقيف والتغذية">التثقيف والتغذية</option>
                             <option value="العلاج الطبيعي">العلاج الطبيعي</option>
+                            <option value="التعقيم CSSD">التعقيم CSSD</option>
                         </select>
                     </div>
                     <button class="btn btn-danger btn-sm hidden" id="clearStatsBtn" onclick="clearAllStats()">
@@ -1374,11 +1404,11 @@
 
         // YouTube: watch?v=ID أو youtu.be/ID أو رابط embed
         m = url.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
-        if (m && /youtu/.test(url)) return `https://www.youtube.com/embed/${m[1]}`;
+        if (m && /youtu/.test(url)) return `https://www.youtube.com/embed/${m[1]}?playsinline=1&rel=0`;
         m = url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-        if (m) return `https://www.youtube.com/embed/${m[1]}`;
+        if (m) return `https://www.youtube.com/embed/${m[1]}?playsinline=1&rel=0`;
         m = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
-        if (m) return `https://www.youtube.com/embed/${m[1]}`;
+        if (m) return `https://www.youtube.com/embed/${m[1]}?playsinline=1&rel=0`;
 
         return url;
     }
@@ -1948,9 +1978,22 @@
         if (!currentVideo) return;
         const preList = getVideoQuiz(currentVideo, 'pre');
         const postList = getVideoQuiz(currentVideo, 'post');
-        const prior = employeeResults.find(r => r.videoId === videoId && r.preScore !== null && r.preScore !== undefined);
-        flow = { step: 'pre', preList, postList, preResult: null, postResult: null };
-        if (prior) flow.preResult = { score: prior.preScore, total: typeof prior.preTotal === 'number' ? prior.preTotal : scoredCount(preList) };
+        const previousAttempts = employeeResults
+            .filter(r => r.videoId === videoId)
+            .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+        const prior = previousAttempts[0] || null;
+        flow = {
+            step: 'pre', preList, postList,
+            preResult: prior && prior.preScore !== null && prior.preScore !== undefined
+                ? { score: prior.preScore, total: typeof prior.preTotal === 'number' ? prior.preTotal : scoredCount(preList) } : null,
+            postResult: prior ? {
+                score: Number(prior.score || 0), total: Number(prior.total || 0),
+                percent: Number(prior.percent ?? (prior.total ? pct(prior.score || 0, prior.total) : 100)),
+                pass: Number(prior.passPercent || getPassPercent(currentVideo)),
+                passed: !!prior.passed
+            } : null,
+            reviewOnly: !!prior
+        };
 
         $('playingVideoTitle').textContent = vidTitle(currentVideo);
         const desc = vidDesc(currentVideo);
@@ -1963,16 +2006,20 @@
         setFrames(true);
         $('videoModal').classList.remove('hidden');
         document.body.classList.add('no-scroll');
-        goStep(preList.length === 0 || prior ? 'video' : 'pre');
+        goStep(prior || preList.length === 0 ? 'video' : 'pre');
     };
 
     window.goStep = function (step, keepAnswers = false) {
         flow.step = step;
         const show = { pre: ['preQuizSection'], preResult: ['preResultSection'], video: ['videoSection'], post: ['postQuizSection'], postResult: ['postResultSection'] }[step].slice();
-        const reviewing = step === 'postResult' && flow.postResult && flow.postResult.passed && flow.postList.length > 0;
+        const reviewing = step === 'postResult' && !flow.reviewOnly && flow.postResult && flow.postResult.passed && flow.postList.length > 0;
         if (reviewing) show.push('postQuizSection');
         SECTIONS.forEach(id => $(id).classList.toggle('hidden', !show.includes(id)));
         $('submitPostBtn').classList.toggle('hidden', step !== 'post');
+        $('retakeFromVideoBtn').classList.toggle('hidden', !(step === 'video' && flow.reviewOnly));
+        $('finishVideoBtn').querySelector('span').textContent = flow.reviewOnly
+            ? (currentLang === 'ar' ? 'العودة إلى النتيجة' : 'Back to result')
+            : (currentLang === 'ar' ? 'شاهدت الفيديو، الانتقال للتقييم البعدي' : 'I have watched the video, continue to post-assessment');
         $('postQuizHeader').classList.toggle('hidden', step !== 'post');
         $('postReviewHeader').classList.toggle('hidden', !reviewing);
 
@@ -1997,7 +2044,7 @@
         }
         if (s === 'postResult') {
             renderPostResult();
-            if (flow.postResult.passed && flow.postList.length) {
+            if (!flow.reviewOnly && flow.postResult.passed && flow.postList.length) {
                 renderQuizInto('postQuizForm', flow.postList, 'postQ', true);
                 applyReview(flow.postList, 'postQ');
             }
@@ -2027,9 +2074,12 @@
                 <div><small>${t('change')}</small><b class="${d >= 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d}%</b></div></div>`;
         }
         const hasCert = !!getVideoCert(currentVideo);
-        html += `<div class="btn-row">` + (r.passed
-            ? `${hasCert ? `<button class="btn btn-primary" onclick="goToCertificate('${currentVideo.id}')"><i class="fa-solid fa-award"></i> ${t('viewCert')}</button>` : ''}<button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`
-            : `<button class="btn btn-warning btn-lg" onclick="retryVideo()"><i class="fa-solid fa-rotate-left"></i> ${t('rewatch')}</button><button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>`) + `</div>`;
+        html += `<div class="btn-row">
+            ${r.passed && hasCert ? `<button class="btn btn-primary" onclick="goToCertificate('${currentVideo.id}')"><i class="fa-solid fa-award"></i> ${t('viewCert')}</button>` : ''}
+            <button class="btn btn-outline" onclick="watchVideoWithoutQuiz()"><i class="fa-solid fa-circle-play"></i> ${currentLang === 'ar' ? 'مشاهدة الفيديو دون اختبار' : 'Watch video without assessment'}</button>
+            <button class="btn btn-warning" onclick="retakeVideo()"><i class="fa-solid fa-rotate-left"></i> ${currentLang === 'ar' ? 'إعادة الاختبار' : 'Retake assessment'}</button>
+            <button class="btn btn-ghost" onclick="closeVideoModal()">${t('backHome')}</button>
+        </div>`;
         $('postResultBody').innerHTML = html;
     }
 
@@ -2061,13 +2111,34 @@
         }
     };
 
-    window.retryVideo = function () {
-        flow.postResult = null;
+    window.watchVideoWithoutQuiz = function () {
+        if (!flow || !currentVideo) return;
+        flow.reviewOnly = true;
         setFrames(true);
         goStep('video');
     };
 
+    window.retakeVideo = function () {
+        if (!flow || !currentVideo) return;
+        const message = currentLang === 'ar'
+            ? 'هل تريد إعادة الاختبار؟ ستبدأ من التقييم القبلي ثم تشاهد الفيديو وتكمل التقييم البعدي.'
+            : 'Would you like to retake the assessment? You will start with the pre-assessment, watch the video, then complete the post-assessment.';
+        if (!window.confirm(message)) return;
+        flow.reviewOnly = false;
+        flow.preResult = null;
+        flow.postResult = null;
+        $('preQuizForm').innerHTML = '';
+        $('postQuizForm').innerHTML = '';
+        setFrames(true);
+        goStep(flow.preList.length ? 'pre' : 'video');
+    };
+
+    window.retryVideo = function () {
+        window.retakeVideo();
+    };
+
     window.finishVideo = async function () {
+        if (flow.reviewOnly && flow.postResult) { goStep('postResult'); return; }
         if (flow.postList.length === 0) {
             flow.postResult = { score: 0, total: 0, percent: 100, passed: true, pass: getPassPercent(currentVideo) };
             await saveResult();
@@ -2829,7 +2900,7 @@
     const ADMIN_DEPARTMENTS = [
         "الإدارة", "السجلات الطبية", "الأطباء", "التمريض", "التضميد",
         "المختبرات", "الأشعة", "الصيادلة", "الأسنان",
-        "التثقيف والتغذية", "العلاج الطبيعي"
+        "التثقيف والتغذية", "العلاج الطبيعي", "التعقيم CSSD"
     ];
     const ADMIN_INSTITUTIONS = Object.keys(INSTITUTIONS_MAP);
 
