@@ -487,6 +487,11 @@
         .stat-card p { margin: 0; color: var(--muted); font-size: 13px; }
         .panel { padding: 24px; margin-bottom: 22px; }
         .panel > h3 { margin-top: 0; }
+        /* Keep Chart.js canvases inside a bounded box; without a fixed parent height,
+           maintainAspectRatio:false can make the chart expand vertically without limit. */
+        .analytics-chart-wrap { position: relative; display: block; width: 100%; height: 300px; min-height: 260px; max-height: 360px; overflow: hidden; }
+        .analytics-chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; max-height: 360px; }
+        @media (max-width: 767px) { .analytics-chart-wrap { height: 260px; min-height: 240px; } }
         .table-responsive { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); }
         table { width: 100%; border-collapse: collapse; text-align: start; font-size: 14px; }
         th, td { padding: 14px; border-bottom: 1px solid var(--line); text-align: start; }
@@ -894,8 +899,8 @@
                     <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-stopwatch"></i></span><div><h3 id="globalAvgCompletionTime">—</h3><p>متوسط مدة الإكمال بعد فتح الفيديو</p></div></div>
                 </div>
                 <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:18px;">
-                    <div class="glass-card panel"><h3>مقارنة نتائج البرامج</h3><canvas id="programScoresChart" height="220"></canvas></div>
-                    <div class="glass-card panel"><h3>مستوى التحسن حسب البرنامج</h3><canvas id="programImprovementChart" height="220"></canvas></div>
+                    <div class="glass-card panel"><h3>مقارنة نتائج البرامج</h3><div class="analytics-chart-wrap"><canvas id="programScoresChart" role="img" aria-label="مقارنة نتائج البرامج"></canvas></div></div>
+                    <div class="glass-card panel"><h3>مستوى التحسن حسب البرنامج</h3><div class="analytics-chart-wrap"><canvas id="programImprovementChart" role="img" aria-label="مستوى التحسن حسب البرنامج"></canvas></div></div>
                 </div>
                 <div class="glass-card panel" style="margin-top:16px;">
                     <h3><i class="fa-solid fa-map-location-dot"></i> التوزيع الجغرافي للمؤسسات الصحية</h3>
@@ -3465,6 +3470,12 @@ CORRECT: 1"></textarea>
             programImprovementChartInstance = new Chart(c2, {type:'bar',data:{labels,datasets:[{label:'متوسط التحسن بالنقاط المئوية',data:gain,backgroundColor:gain.map(v=>v===null?'rgba(150,150,150,.35)':v>=0?'rgba(46,184,126,.72)':'rgba(230,90,90,.72)')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>`${v} نقطة`}}}}});
         }
     }
+
+    // Recalculate chart dimensions when the statistics tab becomes visible or the layout changes.
+    window.addEventListener('resize', () => {
+        if (programScoresChartInstance) programScoresChartInstance.resize();
+        if (programImprovementChartInstance) programImprovementChartInstance.resize();
+    });
 
     const ADMIN_DEPARTMENTS = [
         "الإدارة", "السجلات الطبية", "الأطباء", "التمريض", "التضميد",
