@@ -18,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" referrerpolicy="no-referrer"></script>
     <style>
         /* ============ Design tokens ============ */
         :root {
@@ -892,6 +893,16 @@
                     <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-chart-line"></i></span><div><h3 id="globalLearningGain">—</h3><p>متوسط التحسن العام</p></div></div>
                     <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-stopwatch"></i></span><div><h3 id="globalAvgCompletionTime">—</h3><p>متوسط مدة الإكمال بعد فتح الفيديو</p></div></div>
                 </div>
+                <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:18px;">
+                    <div class="glass-card panel"><h3>مقارنة نتائج البرامج</h3><canvas id="programScoresChart" height="220"></canvas></div>
+                    <div class="glass-card panel"><h3>مستوى التحسن حسب البرنامج</h3><canvas id="programImprovementChart" height="220"></canvas></div>
+                </div>
+                <div class="glass-card panel" style="margin-top:16px;">
+                    <h3><i class="fa-solid fa-map-location-dot"></i> التوزيع الجغرافي للمؤسسات الصحية</h3>
+                    <p class="muted">تظهر الخريطة موقع المؤسسة المختارة، ويمكن فتحها في خرائط Google للحصول على الاتجاهات.</p>
+                    <iframe id="statsInstitutionMap" title="خريطة المؤسسة الصحية" src="https://maps.google.com/maps?q=North%20Al%20Sharqiyah%20Oman&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:340px;border:0;border-radius:14px;background:var(--raised);"></iframe>
+                    <a id="statsInstitutionMapLink" href="https://www.google.com/maps/search/?api=1&query=North%20Al%20Sharqiyah%20Oman" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="display:inline-flex;margin-top:10px;">فتح الخريطة في Google Maps</a>
+                </div>
                 <div class="table-responsive">
                     <table>
                         <thead><tr><th>م</th><th>الموظف الأعلى أداءً</th><th>القسم</th><th>المؤسسة</th><th>البرامج المكتملة</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
@@ -958,11 +969,13 @@
                 </div>
             </div>
             <div class="glass-card panel">
-                <h3>تفاصيل نتائج الموظفين — آخر محاولة لكل موضوع</h3>
+                <h3>سجل تقييمات الموظفين — جميع البرامج والمحاولات</h3>
+                <p class="muted" style="margin-top:-6px;">تُحفظ نتائج كل برنامج بصورة مستقلة. تعرض القائمة جميع المحاولات مع تاريخها، ولا تُستبدل نتائج البرامج السابقة عند إكمال برنامج جديد.</p>
                 <div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap;">
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                         <label style="font-weight: 600;">المستشفى / المركز:</label>
                         <select class="form-control" id="instFilter" onchange="renderAdminStatsTable()" style="width: auto; margin: 0; padding: 10px 14px;">
+                            <option value="">اختر المؤسسة الصحية أولاً</option>
                             <option value="all">جميع المؤسسات الصحية</option>
                             <option value="مستشفى بدية">مستشفى بدية (Bidiya Hospital)</option>
                             <option value="مستشفى وادي بني خالد">مستشفى وادي بني خالد (Wadi Bni Khalid Hospital)</option>
@@ -972,6 +985,7 @@
                         </select>
                         <label style="font-weight: 600;">القسم:</label>
                         <select class="form-control" id="deptFilter" onchange="renderAdminStatsTable()" style="width: auto; margin: 0; padding: 10px 14px;">
+                            <option value="">اختر القسم أولاً</option>
                             <option value="all">جميع الأقسام</option>
                             <option value="الإدارة">الإدارة</option>
                             <option value="السجلات الطبية">السجلات الطبية</option>
@@ -987,13 +1001,18 @@
                             <option value="التعقيم CSSD">التعقيم CSSD</option>
                         </select>
                     </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" id="exportStatsCsvBtn" onclick="exportFilteredStatsCsv()"><i class="fa-solid fa-file-csv"></i> تصدير Excel / CSV</button>
+                        <button class="btn btn-secondary btn-sm" onclick="printFilteredStatsReport()"><i class="fa-solid fa-file-pdf"></i> طباعة / حفظ PDF</button>
+                    </div>
                     <button class="btn btn-danger btn-sm hidden" id="clearStatsBtn" onclick="clearAllStats()">
                         <i class="fa-solid fa-broom"></i> تفريغ بيانات الإحصائيات
                     </button>
                 </div>
-                <div class="table-responsive">
+                <div id="adminStatsPrompt" class="notice"><i class="fa-solid fa-filter"></i><div>يرجى اختيار المؤسسة الصحية والقسم لعرض تقييمات الموظفين.</div></div>
+                <div class="table-responsive hidden" id="adminStatsTableWrap">
                     <table>
-                        <thead><tr><th>م</th><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الموضوع</th><th>درجة القبلي</th><th>درجة البعدي</th><th>التحسن</th><th>عدد المحاولات</th><th>حالة آخر محاولة</th></tr></thead>
+                        <thead><tr><th>م</th><th>الرقم الوظيفي</th><th>الاسم</th><th>المستشفى / المركز</th><th>القسم</th><th>الموضوع</th><th>درجة القبلي</th><th>درجة البعدي</th><th>التحسن</th><th>رقم المحاولة</th><th>تاريخ التقييم</th><th>حالة المحاولة</th></tr></thead>
                         <tbody id="adminStatsList"></tbody>
                     </table>
                 </div>
@@ -3238,6 +3257,8 @@ CORRECT: 1"></textarea>
 
     let allAdminEmployees = [];
     let allAdminVideoViews = [];
+    let programScoresChartInstance = null;
+    let programImprovementChartInstance = null;
 
     async function loadAdminStats() {
         const [empSnapshot, resultsSnapshot] = await Promise.all([
@@ -3422,6 +3443,27 @@ CORRECT: 1"></textarea>
         $('globalTopVideosBody').innerHTML = videoRows.map((x,i) =>
             `<tr><td>${i+1}</td><td>${escapeHtml(x.title)}</td><td>${x.entrants}</td><td>${adminFmtPercent(x.reach)}</td><td>${x.completions}</td><td>${adminFmtPercent(x.completionRate)}</td><td>${formatDuration(x.duration)}</td></tr>`
         ).join('') || '<tr><td colspan="7">لا توجد برامج تعليمية</td></tr>';
+        renderProgramCharts(latestResults, videos);
+    }
+
+    function renderProgramCharts(latestResults, videos) {
+        if (typeof Chart === 'undefined') return;
+        const labels = videos.map(v => v.title || v.titleEn || '—');
+        const pre = videos.map(v => adminAverage(latestResults.filter(r => r.videoId === v.id).map(r => adminScorePercent(r.preScore, r.preTotal))));
+        const post = videos.map(v => adminAverage(latestResults.filter(r => r.videoId === v.id).map(r => adminScorePercent(r.score, r.total))));
+        const gain = videos.map(v => adminAverage(latestResults.filter(r => r.videoId === v.id).map(adminImprovement)));
+        const c1 = $('programScoresChart'), c2 = $('programImprovementChart');
+        if (c1) {
+            if (programScoresChartInstance) programScoresChartInstance.destroy();
+            programScoresChartInstance = new Chart(c1, {type:'bar',data:{labels,datasets:[
+                {label:'متوسط القبلي %',data:pre,backgroundColor:'rgba(54,162,235,.72)'},
+                {label:'متوسط البعدي %',data:post,backgroundColor:'rgba(46,184,126,.72)'}
+            ]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'}}}});
+        }
+        if (c2) {
+            if (programImprovementChartInstance) programImprovementChartInstance.destroy();
+            programImprovementChartInstance = new Chart(c2, {type:'bar',data:{labels,datasets:[{label:'متوسط التحسن بالنقاط المئوية',data:gain,backgroundColor:gain.map(v=>v===null?'rgba(150,150,150,.35)':v>=0?'rgba(46,184,126,.72)':'rgba(230,90,90,.72)')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>`${v} نقطة`}}}}});
+        }
     }
 
     const ADMIN_DEPARTMENTS = [
@@ -3477,39 +3519,28 @@ CORRECT: 1"></textarea>
         const filterInst = $('instFilter').value;
         const filterDept = $('deptFilter').value;
         const tbody = $('adminStatsList');
+        const ready = !!filterInst && filterInst !== 'all' && !!filterDept && filterDept !== 'all';
+        updateStatsMap(filterInst);
+        $('adminStatsPrompt').classList.toggle('hidden', ready);
+        $('adminStatsTableWrap').classList.toggle('hidden', !ready);
+        if (!ready) { tbody.innerHTML = ''; return; }
 
-        const filteredEmployees = allAdminEmployees.filter(e =>
-            (filterInst === 'all' || e.institution === filterInst) &&
-            (filterDept === 'all' || e.dept === filterDept)
-        );
+        const filteredEmployees = allAdminEmployees.filter(e => e.institution === filterInst && e.dept === filterDept);
+        const employeeIds = new Set(filteredEmployees.map(e => String(e.id)));
         const filteredResults = allResults.filter(r =>
-            (filterInst === 'all' || r.institution === filterInst) &&
-            (filterDept === 'all' || r.dept === filterDept)
+            (r.institution === filterInst && r.dept === filterDept) &&
+            (!employeeIds.size || employeeIds.has(String(r.empId)))
         );
-
         adminSummaryRows('dept', ADMIN_DEPARTMENTS, allAdminEmployees, allResults);
         adminSummaryRows('inst', ADMIN_INSTITUTIONS, allAdminEmployees, allResults);
 
-        // Show one record per employee and course, using the most recent saved attempt.
-        const groups = new Map();
-        filteredResults.forEach(r => {
-            const key = `${r.empId || ''}::${r.videoId || r.videoTitle || 'unknown'}`;
-            const current = groups.get(key);
-            if (!current) groups.set(key, { latest: r, attempts: 1 });
-            else {
-                current.attempts++;
-                if (String(r.timestamp || '') > String(current.latest.timestamp || '')) current.latest = r;
-            }
-        });
-
-        // Include registered employees who have not submitted a post-assessment yet.
-        const rows = [...groups.values()].sort((a, b) =>
-            String(a.latest.institution || '').localeCompare(String(b.latest.institution || ''), 'ar') ||
-            String(a.latest.dept || '').localeCompare(String(b.latest.dept || ''), 'ar') ||
-            String(a.latest.empName || '').localeCompare(String(b.latest.empName || ''), 'ar')
+        // Show every saved attempt. Results are stored as separate documents, so a new
+        // program or a retake never overwrites a previous program's assessment.
+        const rows = [...filteredResults].sort((a,b) =>
+            String(b.timestamp || '').localeCompare(String(a.timestamp || '')) ||
+            String(a.empName || '').localeCompare(String(b.empName || ''), 'ar')
         );
-        const htmlRows = rows.map((item, i) => {
-            const r = item.latest;
+        const htmlRows = rows.map((r, i) => {
             const pre = r.preScore !== null && r.preScore !== undefined && r.preTotal
                 ? `${r.preScore}/${r.preTotal} (${adminFmtPercent(adminScorePercent(r.preScore, r.preTotal))})` : 'غير محفوظ';
             const post = r.score !== null && r.score !== undefined && r.total
@@ -3518,22 +3549,49 @@ CORRECT: 1"></textarea>
             const deltaText = delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(1)} نقطة`;
             const deltaColor = delta === null ? 'var(--muted)' : delta >= 0 ? 'var(--success)' : 'var(--danger)';
             const badge = adminPassed(r) ? '<span class="tag tag-on">ناجح</span>' : '<span class="tag tag-danger">لم يجتز</span>';
+            const dateText = r.timestamp ? new Date(r.timestamp).toLocaleString('ar-OM') : '—';
             return `<tr>
-                <td>${i + 1}</td>
-                <td>${escapeHtml(r.empId || '-')}</td>
-                <td>${escapeHtml(r.empName || '-')}</td>
-                <td>${escapeHtml(r.institution || '-')}</td>
-                <td>${escapeHtml(r.dept || '-')}</td>
-                <td>${escapeHtml(r.videoTitle || '-')}</td>
-                <td>${pre}</td><td>${post}</td>
-                <td style="font-weight:700;color:${deltaColor}">${deltaText}</td>
-                <td>${item.attempts}</td><td>${badge}</td>
+                <td>${i + 1}</td><td>${escapeHtml(r.empId || '-')}</td><td>${escapeHtml(r.empName || '-')}</td>
+                <td>${escapeHtml(r.institution || '-')}</td><td>${escapeHtml(r.dept || '-')}</td>
+                <td>${escapeHtml(r.videoTitle || '-')}</td><td>${pre}</td><td>${post}</td>
+                <td style="font-weight:700;color:${deltaColor}">${deltaText}</td><td>${Number(r.attempt) || 1}</td>
+                <td>${dateText}</td><td>${badge}</td>
             </tr>`;
         });
-        tbody.innerHTML = htmlRows.join('') || '<tr><td colspan="11" style="text-align:center;">لا توجد نتائج محفوظة مطابقة للتصفية</td></tr>';
+        tbody.innerHTML = htmlRows.join('') || '<tr><td colspan="12" style="text-align:center;">لا توجد نتائج محفوظة لهذه المؤسسة والقسم</td></tr>';
+        if ($('registeredEmpCount')) $('registeredEmpCount').textContent = filteredEmployees.length;
+    };
 
-        // Keep employee directory count independent from assessment participation.
-        if (filteredEmployees.length && $('registeredEmpCount')) $('registeredEmpCount').textContent = allAdminEmployees.length;
+    function updateStatsMap(institution) {
+        const label = institution && institution !== 'all' ? (INSTITUTIONS_MAP[institution]?.en || institution) : 'North Al Sharqiyah Oman';
+        const query = encodeURIComponent(label + ', Oman');
+        const frame = $('statsInstitutionMap'), link = $('statsInstitutionMapLink');
+        if (frame) frame.src = `https://maps.google.com/maps?q=${query}&output=embed`;
+        if (link) link.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+    }
+
+    window.exportFilteredStatsCsv = function () {
+        const institution = $('instFilter').value, department = $('deptFilter').value;
+        if (!institution || institution === 'all' || !department || department === 'all') return alert('اختاري المؤسسة والقسم أولاً لتصدير النتائج.');
+        const rows = allResults.filter(r => r.institution === institution && r.dept === department)
+            .sort((a,b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+        if (!rows.length) return alert('لا توجد نتائج لتصديرها.');
+        const headers = ['Employee Number','Employee Name','Institution','Department','Program','Pre Score','Pre Total','Post Score','Post Total','Improvement (percentage points)','Attempt','Passed','Assessment Date'];
+        const data = rows.map(r => [r.empId,r.empName,r.institution,r.dept,r.videoTitle,r.preScore,r.preTotal,r.score,r.total,adminImprovement(r),r.attempt,adminPassed(r)?'Yes':'No',r.timestamp]);
+        const csv = '\uFEFF' + [headers,...data].map(row => row.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href=url; a.download=`LMS_Assessments_${institution}_${department}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    };
+
+    window.printFilteredStatsReport = function () {
+        const institution = $('instFilter').value, department = $('deptFilter').value;
+        if (!institution || institution === 'all' || !department || department === 'all') return alert('اختاري المؤسسة والقسم أولاً لعرض التقرير.');
+        const content = $('adminStatsTableWrap').innerHTML;
+        const w = window.open('', '_blank');
+        if (!w) return alert('يرجى السماح بالنوافذ المنبثقة لطباعة التقرير.');
+        w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير تقييمات الموظفين</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#172b35}h2{margin-bottom:6px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #bbb;padding:7px;text-align:center}th{background:#edf2f5} @page{size:landscape;margin:12mm}</style></head><body><h2>تقرير تقييمات الموظفين</h2><p>المؤسسة: ${institution} | القسم: ${department}</p>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);
+        w.document.close();
     };
 
     window.clearAllStats = async function () {
