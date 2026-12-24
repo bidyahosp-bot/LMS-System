@@ -875,6 +875,41 @@
 
         <div id="adminTab-stats">
             <div class="page-head"><h2>لوحة القيادة والإحصائيات</h2><p>متابعة تقدم الموظفين ونتائج الاختبارات حسب المؤسسة الصحية والقسم.</p></div>
+            <div class="glass-card panel">
+                <h3>الإحصائيات العامة لجميع البرامج التعليمية</h3>
+                <p class="muted" style="margin-top:-6px;">تجمع مؤشرات جميع الفيديوهات والمواضيع المضافة في المنصة، مع احتساب كل موظف مرة واحدة في مؤشر الوصول العام.</p>
+                <div class="stats-grid">
+                    <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-eye"></i></span><div><h3 id="globalUniqueViewers">0</h3><p>موظفون شاهدوا برنامجاً واحداً على الأقل</p></div></div>
+                    <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-list-check"></i></span><div><h3 id="globalProgramCompletions">0</h3><p>إكمالات التقييم البعدي</p></div></div>
+                    <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-chart-line"></i></span><div><h3 id="globalLearningGain">—</h3><p>متوسط التحسن العام</p></div></div>
+                    <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-stopwatch"></i></span><div><h3 id="globalAvgCompletionTime">—</h3><p>متوسط مدة الإكمال بعد فتح الفيديو</p></div></div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>م</th><th>الموظف الأعلى أداءً</th><th>القسم</th><th>المؤسسة</th><th>البرامج المكتملة</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
+                        <tbody id="globalTopEmployeesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass-card panel">
+                <h3>ترتيب الأقسام في الوصول والإكمال</h3>
+                <p class="muted" style="margin-top:-6px;">يقارن نسبة الموظفين الذين دخلوا البرامج، ونسبة إكمال التقييمات، ومتوسط الزمن من فتح البرنامج حتى إرسال التقييم البعدي.</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>م</th><th>القسم</th><th>الموظفون</th><th>دخلوا برنامجاً</th><th>نسبة الوصول</th><th>إكمالات التقييم</th><th>متوسط زمن الإكمال</th><th>متوسط التحسن</th></tr></thead>
+                        <tbody id="globalDeptRankingBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass-card panel">
+                <h3>البرامج الأعلى وصولاً وإكمالاً</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>م</th><th>البرنامج</th><th>عدد الداخلين</th><th>نسبة الوصول</th><th>إكمالات التقييم</th><th>نسبة الإكمال</th><th>متوسط زمن الإكمال</th></tr></thead>
+                        <tbody id="globalTopVideosBody"></tbody>
+                    </table>
+                </div>
+            </div>
             <div class="stats-grid">
                 <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-users"></i></span><div><h3 id="totalEmpCount">0</h3><p>إجمالي الموظفين</p></div></div>
                 <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-user-clock"></i></span><div><h3 id="activeEmpCount">0</h3><p>موظفون نشطون</p></div></div>
@@ -896,6 +931,21 @@
                     <table>
                         <thead><tr><th>م</th><th>المؤسسة الصحية</th><th>الموظفون المسجلون</th><th>دخلوا الاختبارات</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
                         <tbody id="instStatsSummary"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="glass-card panel">
+                <h3>إحصائيات كل برنامج / فيديو على حدة</h3>
+                <p class="muted" style="margin-top:-6px;">تُحسب المشاركة من الدخول الفعلي للفيديو، وتُحسب نتائج التعلم والتحسن من آخر محاولة اختبار محفوظة لكل موظف في كل برنامج.</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr>
+                            <th>م</th><th>البرنامج التعليمي</th><th>نسبة النجاح المطلوبة</th>
+                            <th>عدد الداخلين</th><th>نسبة الوصول من الموظفين</th>
+                            <th>أكملوا التقييم البعدي</th><th>نسبة الإكمال من الداخلين</th>
+                            <th>نسبة اجتياز الاختبار</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>متوسط التحسن</th>
+                        </tr></thead>
+                        <tbody id="perVideoStatsBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -978,10 +1028,48 @@
                         <button type="button" id="nvQuizTab-post" onclick="switchNewQuizTab('post')"><i class="fa-solid fa-brain"></i> أسئلة الاستبيان البعدي (<span id="nvPostCount">0</span>)</button>
                     </div>
                     <div id="nvQuizPanel-pre">
+                        <div class="glass-card" style="padding:14px;margin:12px 0;border:1px dashed var(--line-strong);">
+                            <h4 style="margin:0 0 6px;">استيراد أسئلة القبلي من نص أو كود JSON</h4>
+                            <p class="muted" style="font-size:12px;margin:0 0 8px;">الصقي الأسئلة المكتوبة بالتنسيق الموضح أدناه، أو الصقي JSON جاهزاً. يمكنك الإضافة إلى الأسئلة الموجودة أو استبدالها.</p>
+                            <textarea id="nvPreImportText" class="form-control" rows="6" dir="auto" placeholder="Q: نص السؤال بالعربية
+EN: Question in English
+OPTIONS: خيار أول | خيار ثانٍ | خيار ثالث
+OPTIONS_EN: First option | Second option | Third option
+CORRECT: 2
+
+---
+Q: السؤال التالي
+EN: Next question
+OPTIONS: نعم | لا
+CORRECT: 1"></textarea>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                                <button type="button" class="btn btn-success btn-sm" onclick="importNewTopicQuestions('pre','append')"><i class="fa-solid fa-plus"></i> إضافة إلى الأسئلة</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="importNewTopicQuestions('pre','replace')"><i class="fa-solid fa-arrows-rotate"></i> استبدال الأسئلة</button>
+                            </div>
+                        </div>
                         <div id="nvPreList"></div>
                         <button type="button" class="btn btn-outline btn-block" onclick="addNewTopicQuestion('pre')"><i class="fa-solid fa-plus"></i> إضافة سؤال جديد للاستبيان القبلي</button>
                     </div>
                     <div id="nvQuizPanel-post" class="hidden">
+                        <div class="glass-card" style="padding:14px;margin:12px 0;border:1px dashed var(--line-strong);">
+                            <h4 style="margin:0 0 6px;">استيراد أسئلة البعدي من نص أو كود JSON</h4>
+                            <p class="muted" style="font-size:12px;margin:0 0 8px;">الصقي الأسئلة المكتوبة بالتنسيق الموضح أدناه، أو الصقي JSON جاهزاً. يمكنك الإضافة إلى الأسئلة الموجودة أو استبدالها.</p>
+                            <textarea id="nvPostImportText" class="form-control" rows="6" dir="auto" placeholder="Q: نص السؤال بالعربية
+EN: Question in English
+OPTIONS: خيار أول | خيار ثانٍ | خيار ثالث
+OPTIONS_EN: First option | Second option | Third option
+CORRECT: 2
+
+---
+Q: السؤال التالي
+EN: Next question
+OPTIONS: نعم | لا
+CORRECT: 1"></textarea>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                                <button type="button" class="btn btn-success btn-sm" onclick="importNewTopicQuestions('post','append')"><i class="fa-solid fa-plus"></i> إضافة إلى الأسئلة</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="importNewTopicQuestions('post','replace')"><i class="fa-solid fa-arrows-rotate"></i> استبدال الأسئلة</button>
+                            </div>
+                        </div>
                         <div id="nvPostList"></div>
                         <button type="button" class="btn btn-outline btn-block" onclick="addNewTopicQuestion('post')"><i class="fa-solid fa-plus"></i> إضافة سؤال جديد للاستبيان البعدي</button>
                     </div>
@@ -1973,9 +2061,44 @@
         switchVideoLang(currentLang === 'en' ? (hasEn ? 'en' : 'ar') : (hasAr ? 'ar' : 'en'));
     }
 
+    // Record the first entry by each employee to each individual learning video.
+    // A deterministic document ID prevents repeated views from inflating unique reach.
+    async function trackVideoEntry(videoId) {
+        if (!currentEmployee || !videoId) return;
+        const employeeKey = encodeURIComponent(String(currentEmployee.id || ''));
+        const viewDocId = `${employeeKey}__${videoId}`;
+        try {
+            const ref = doc(db, "videoViews", viewDocId);
+            const existing = await getDoc(ref);
+            const openedAt = new Date().toISOString();
+            if (!existing.exists()) {
+                await setDoc(ref, {
+                    empId: currentEmployee.id,
+                    empName: currentEmployee.name || '',
+                    institution: currentEmployee.institution || '',
+                    dept: currentEmployee.dept || '',
+                    videoId,
+                    videoTitle: currentVideo?.title || '',
+                    firstOpenedAt: openedAt,
+                    lastOpenedAt: openedAt,
+                    openCount: 1
+                });
+            } else {
+                await updateDoc(ref, {
+                    lastOpenedAt: openedAt,
+                    openCount: (Number(existing.data().openCount) || 1) + 1
+                });
+            }
+        } catch (e) {
+            // Keep video playback available even if view analytics are blocked by Firestore rules.
+            console.warn("Unable to record video entry:", e);
+        }
+    }
+
     window.openVideo = function (videoId) {
         currentVideo = allVideos.find(v => v.id === videoId);
         if (!currentVideo) return;
+        trackVideoEntry(videoId);
         const preList = getVideoQuiz(currentVideo, 'pre');
         const postList = getVideoQuiz(currentVideo, 'post');
         const previousAttempts = employeeResults
@@ -2176,8 +2299,29 @@
             attempt: employeeResults.filter(x => x.videoId === currentVideo.id).length + 1,
             lang: currentLang, timestamp: new Date().toISOString()
         };
-        try { await addDoc(collection(db, "results"), rec); }
-        catch (e) { console.error(e); toast(t('saveError'), 'error'); }
+        try {
+            const employeeKey = encodeURIComponent(String(currentEmployee.id || ''));
+            const viewRef = doc(db, "videoViews", `${employeeKey}__${currentVideo.id}`);
+            try {
+                const viewSnap = await getDoc(viewRef);
+                if (viewSnap.exists()) {
+                    const viewData = viewSnap.data();
+                    const openedAt = Date.parse(viewData.lastOpenedAt || viewData.firstOpenedAt || '');
+                    const completedAt = Date.parse(rec.timestamp);
+                    if (Number.isFinite(openedAt) && completedAt >= openedAt) {
+                        rec.elapsedSeconds = Math.round((completedAt - openedAt) / 1000);
+                        await updateDoc(viewRef, {
+                            lastCompletedAt: rec.timestamp,
+                            lastElapsedSeconds: rec.elapsedSeconds,
+                            completedCount: (Number(viewData.completedCount) || 0) + 1
+                        });
+                    }
+                }
+            } catch (trackingError) {
+                console.warn("Unable to calculate video completion duration:", trackingError);
+            }
+            await addDoc(collection(db, "results"), rec);
+        } catch (e) { console.error(e); toast(t('saveError'), 'error'); }
         employeeResults.push(rec);
     }
 
@@ -2327,6 +2471,92 @@
         });
     }
 
+    function parseNewTopicQuestionText(raw) {
+        const source = String(raw || '').trim();
+        if (!source) throw new Error('الصقي نص الأسئلة أو كود JSON أولاً.');
+
+        // JSON mode: accept a raw array or an object containing questions/items/preQuiz/postQuiz.
+        if (source.startsWith('[') || source.startsWith('{')) {
+            let parsed;
+            try { parsed = JSON.parse(source); }
+            catch (e) { throw new Error('صيغة JSON غير صحيحة: ' + e.message); }
+            const arr = Array.isArray(parsed) ? parsed :
+                (parsed.questions || parsed.items || parsed.preQuiz || parsed.postQuiz || parsed.data);
+            if (!Array.isArray(arr)) throw new Error('لم أجد مصفوفة أسئلة داخل كود JSON.');
+            return arr.map((q, index) => {
+                const opts = q.opts || q.options || [];
+                const optsEn = q.optsEn || q.optionsEn || [];
+                let correct = q.correct ?? q.correctAnswer ?? -1;
+                if (typeof correct === 'string' && /^\d+$/.test(correct)) correct = Number(correct);
+                if (Array.isArray(correct)) correct = correct.map(Number);
+                return {
+                    q: String(q.q || q.question || q.text || ''),
+                    qEn: String(q.qEn || q.questionEn || q.en || ''),
+                    opts: opts.map(String),
+                    optsEn: optsEn.map(String),
+                    correct,
+                    ...(q.type === 'multiple' ? { type: 'multiple' } : {}),
+                    ...(q.exp ? { exp: String(q.exp) } : {}),
+                    ...(q.expEn ? { expEn: String(q.expEn) } : {})
+                };
+            });
+        }
+
+        // Plain text mode: each question is a block separated by ---.
+        const blocks = source.split(/^\s*---+\s*$/m).map(x => x.trim()).filter(Boolean);
+        const readField = (block, names) => {
+            const lines = block.split(/\r?\n/);
+            const index = lines.findIndex(line => names.some(name =>
+                new RegExp('^\\s*' + name + '\\s*:', 'i').test(line)));
+            if (index < 0) return '';
+            const line = lines[index];
+            return line.replace(/^\s*[^:]+:\s*/, '').trim();
+        };
+        return blocks.map((block, index) => {
+            const q = readField(block, ['Q', 'QUESTION', 'السؤال']);
+            const qEn = readField(block, ['EN', 'QUESTION_EN', 'السؤال_بالإنجليزية']);
+            const optsText = readField(block, ['OPTIONS', 'الخيارات']);
+            const optsEnText = readField(block, ['OPTIONS_EN', 'الخيارات_بالإنجليزية']);
+            const correctText = readField(block, ['CORRECT', 'الإجابة_الصحيحة']);
+            const opts = optsText.split('|').map(x => x.trim()).filter(Boolean);
+            const optsEn = optsEnText ? optsEnText.split('|').map(x => x.trim()) : [];
+            const correctNumber = Number(correctText);
+            if (!q) throw new Error(`السؤال ${index + 1}: حقل Q غير موجود.`);
+            if (opts.length < 2) throw new Error(`السؤال ${index + 1}: أضيفي خيارين على الأقل في OPTIONS.`);
+            if (!Number.isInteger(correctNumber) || correctNumber < 1 || correctNumber > opts.length) {
+                throw new Error(`السؤال ${index + 1}: CORRECT يجب أن يكون رقم الخيار الصحيح ابتداءً من 1.`);
+            }
+            return {
+                q, qEn, opts, optsEn,
+                correct: correctNumber - 1
+            };
+        });
+    }
+
+    window.importNewTopicQuestions = function (kind, mode) {
+        syncNewTopicFromDom();
+        const input = $(kind === 'pre' ? 'nvPreImportText' : 'nvPostImportText');
+        let imported;
+        try {
+            imported = parseNewTopicQuestionText(input.value);
+            const error = validateQuestions(clone(imported), kind === 'pre' ? 'الاستبيان القبلي' : 'الاستبيان البعدي');
+            if (error) throw new Error(error);
+        } catch (e) {
+            alert('تعذر استيراد الأسئلة:\\n' + e.message);
+            return;
+        }
+
+        if (mode === 'replace') {
+            if (!confirm(`سيتم استبدال أسئلة ${kind === 'pre' ? 'الاستبيان القبلي' : 'الاستبيان البعدي'} الحالية بـ ${imported.length} سؤال. هل تريدين المتابعة؟`)) return;
+            newTopicBuilder[kind] = clone(imported);
+        } else {
+            newTopicBuilder[kind].push(...clone(imported));
+        }
+        renderNewTopicQuestions(kind);
+        input.value = '';
+        toast(`تم استيراد ${imported.length} سؤال بنجاح`, 'success');
+    };
+
     function renderNewTopicQuestions(kind) {
         const list = newTopicBuilder[kind];
         $('nvPreCount').textContent = newTopicBuilder.pre.length;
@@ -2434,6 +2664,7 @@
         });
         tbody.innerHTML = rows || '<tr><td colspan="5" style="text-align:center;">لا توجد مواضيع تعليمية</td></tr>';
         sBody.innerHTML = sRows || '<tr><td colspan="6" style="text-align:center;">لا توجد مواضيع تعليمية</td></tr>';
+        if (typeof renderPerVideoStats === 'function' && allAdminEmployees) renderPerVideoStats();
     }
 
     // ================= تعديل الموضوع وروابط الفيديو (المدير) =================
@@ -2531,6 +2762,8 @@
         btn.disabled = true;
         try {
             await addDoc(collection(db, "videos"), {
+                assessmentMode: "per-video",
+                analyticsVersion: 2,
                 title,
                 titleEn: $('newVideoTitleEn').value.trim(),
                 descAr: $('newVideoDescAr').value.trim(),
@@ -2865,6 +3098,8 @@
         btn.disabled = true;
         try {
             await updateDoc(doc(db, "videos", editor.target), {
+                assessmentMode: "per-video",
+                analyticsVersion: 2,
                 preQuiz: editor.pre,
                 postQuiz: editor.post,
                 preEnabled: editor.preEnabled,
@@ -2882,6 +3117,7 @@
     const adminPassed = (r) => typeof r.passed === 'boolean' ? r.passed : !!r.completed;
 
     let allAdminEmployees = [];
+    let allAdminVideoViews = [];
 
     async function loadAdminStats() {
         const [empSnapshot, resultsSnapshot] = await Promise.all([
@@ -2891,10 +3127,181 @@
         allAdminEmployees = empSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         allResults = resultsSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
+        // Historical results prove that the employee entered that video, even before
+        // explicit videoViews tracking was introduced.
+        try {
+            const viewsSnapshot = await getDocs(collection(db, "videoViews"));
+            allAdminVideoViews = viewsSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        } catch (e) {
+            allAdminVideoViews = [];
+            console.warn("Video entry analytics unavailable; showing entries inferred from saved assessment results.", e);
+        }
+
         $('totalEmpCount').textContent = allAdminEmployees.length;
         $('activeEmpCount').textContent = new Set(allResults.map(r => r.empId).filter(Boolean)).size;
         $('totalCompletions').textContent = allResults.filter(adminPassed).length;
         renderAdminStatsTable();
+        renderPerVideoStats();
+        renderGlobalPerformance();
+    }
+
+    function renderPerVideoStats() {
+        const body = $('perVideoStatsBody');
+        if (!body) return;
+        const videos = (adminVideos && adminVideos.length ? adminVideos : allVideos) || [];
+        const registeredCount = allAdminEmployees.length;
+
+        const rows = videos.map((video, index) => {
+            const videoResults = allResults.filter(r => r.videoId === video.id);
+            const latestByEmployee = new Map();
+            const attemptsByEmployee = new Map();
+
+            videoResults.forEach(r => {
+                const empId = String(r.empId || '');
+                if (!empId) return;
+                attemptsByEmployee.set(empId, (attemptsByEmployee.get(empId) || 0) + 1);
+                const old = latestByEmployee.get(empId);
+                if (!old || String(r.timestamp || '') > String(old.timestamp || '')) {
+                    latestByEmployee.set(empId, r);
+                }
+            });
+
+            // Combine explicit first-entry records with historical result records.
+            const entrants = new Set(
+                allAdminVideoViews.filter(v => v.videoId === video.id).map(v => String(v.empId || '')).filter(Boolean)
+            );
+            latestByEmployee.forEach((_, empId) => entrants.add(empId));
+
+            const latest = [...latestByEmployee.values()];
+            const completed = latest.length;
+            const passed = latest.filter(adminPassed).length;
+            const passRate = completed ? (passed / completed) * 100 : null;
+            const reachRate = registeredCount ? (entrants.size / registeredCount) * 100 : null;
+            const completionRate = entrants.size ? (completed / entrants.size) * 100 : null;
+            const preAvg = adminAverage(latest.map(r => adminScorePercent(r.preScore, r.preTotal)));
+            const postAvg = adminAverage(latest.map(r => adminScorePercent(r.score, r.total)));
+            const improvement = adminAverage(latest.map(adminImprovement));
+            const improvementLabel = improvement === null ? '—' : `${improvement > 0 ? '+' : ''}${improvement.toFixed(1)} نقطة`;
+            const improvementColor = improvement === null ? 'var(--muted)' : improvement >= 0 ? 'var(--success)' : 'var(--danger)';
+
+            return `<tr>
+                <td>${index + 1}</td>
+                <td style="font-weight:700;min-width:180px;">${escapeHtml(video.title || video.titleEn || '—')}</td>
+                <td>${getPassPercent(video)}%</td>
+                <td>${entrants.size}</td>
+                <td>${adminFmtPercent(reachRate)}</td>
+                <td>${completed}</td>
+                <td>${adminFmtPercent(completionRate)}</td>
+                <td>${adminFmtPercent(passRate)}</td>
+                <td>${adminFmtPercent(preAvg)}</td>
+                <td>${adminFmtPercent(postAvg)}</td>
+                <td style="font-weight:700;color:${improvementColor}">${improvementLabel}</td>
+            </tr>`;
+        });
+
+        body.innerHTML = rows.join('') || '<tr><td colspan="11" style="text-align:center;">لا توجد برامج تعليمية مسجلة</td></tr>';
+    }
+
+    function formatDuration(seconds) {
+        if (seconds === null || seconds === undefined || !Number.isFinite(Number(seconds))) return '—';
+        const value = Math.max(0, Math.round(Number(seconds)));
+        if (value < 60) return `${value} ث`;
+        const mins = Math.floor(value / 60), secs = value % 60;
+        if (mins < 60) return `${mins} د ${secs} ث`;
+        return `${Math.floor(mins / 60)} س ${mins % 60} د`;
+    }
+
+    function renderGlobalPerformance() {
+        const views = allAdminVideoViews || [];
+        const results = allResults || [];
+        const employees = allAdminEmployees || [];
+        const videos = adminVideos && adminVideos.length ? adminVideos : (allVideos || []);
+        const employeeCount = employees.length;
+
+        const uniqueViewers = new Set(views.map(v => String(v.empId || '')).filter(Boolean));
+        // Historical result rows also prove a video was opened, even before view tracking existed.
+        results.forEach(r => { if (r.empId) uniqueViewers.add(String(r.empId)); });
+        const latestPerEmployeeVideo = new Map();
+        results.forEach(r => {
+            if (!r.empId || !r.videoId) return;
+            const key = `${r.empId}::${r.videoId}`;
+            const old = latestPerEmployeeVideo.get(key);
+            if (!old || String(r.timestamp || '') > String(old.timestamp || '')) latestPerEmployeeVideo.set(key, r);
+        });
+        const latestResults = [...latestPerEmployeeVideo.values()];
+        const improvements = latestResults.map(adminImprovement).filter(v => v !== null);
+        const durations = latestResults.map(r => Number(r.elapsedSeconds)).filter(v => Number.isFinite(v) && v >= 0);
+        const overallGain = adminAverage(improvements);
+        const avgDuration = adminAverage(durations);
+
+        $('globalUniqueViewers').textContent = uniqueViewers.size;
+        $('globalProgramCompletions').textContent = latestResults.length;
+        $('globalLearningGain').textContent = overallGain === null ? '—' : `${overallGain > 0 ? '+' : ''}${overallGain.toFixed(1)} نقطة`;
+        $('globalAvgCompletionTime').textContent = avgDuration === null ? '—' : formatDuration(avgDuration);
+
+        // Employee leaderboard: average latest post-test score across their completed programs.
+        const employeeGroups = new Map();
+        latestResults.forEach(r => {
+            if (!employeeGroups.has(r.empId)) employeeGroups.set(r.empId, []);
+            employeeGroups.get(r.empId).push(r);
+        });
+        const employeeRanking = [...employeeGroups.entries()].map(([empId, rows]) => ({
+            empId,
+            name: rows[0].empName || empId,
+            dept: rows[0].dept || '—',
+            institution: rows[0].institution || '—',
+            completed: rows.length,
+            postAvg: adminAverage(rows.map(r => adminScorePercent(r.score, r.total))),
+            gainAvg: adminAverage(rows.map(adminImprovement))
+        })).sort((a,b) => (b.postAvg ?? -1) - (a.postAvg ?? -1) || b.completed - a.completed);
+
+        $('globalTopEmployeesBody').innerHTML = employeeRanking.slice(0, 10).map((x,i) =>
+            `<tr><td>${i+1}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.dept)}</td><td>${escapeHtml(x.institution)}</td><td>${x.completed}</td><td>${adminFmtPercent(x.postAvg)}</td><td>${x.gainAvg === null ? '—' : `${x.gainAvg > 0 ? '+' : ''}${x.gainAvg.toFixed(1)} نقطة`}</td></tr>`
+        ).join('') || '<tr><td colspan="7">لا توجد نتائج بعد</td></tr>';
+
+        // Department ranking: distinct people reached, completions, and completion latency.
+        const deptRows = [];
+        const deptNames = [...new Set(employees.map(e => e.dept).filter(Boolean))];
+        deptNames.forEach(dept => {
+            const deptEmployees = employees.filter(e => e.dept === dept);
+            const deptIds = new Set(deptEmployees.map(e => String(e.id)));
+            const reached = new Set(views.filter(v => v.dept === dept).map(v => String(v.empId || '')).filter(Boolean));
+            results.filter(r => r.dept === dept && r.empId).forEach(r => reached.add(String(r.empId)));
+            const deptLatest = latestResults.filter(r => r.dept === dept);
+            const deptDurations = deptLatest.map(r => Number(r.elapsedSeconds)).filter(v => Number.isFinite(v) && v >= 0);
+            deptRows.push({
+                dept, employees: deptIds.size, reached: reached.size,
+                reachRate: deptIds.size ? reached.size / deptIds.size * 100 : null,
+                completions: deptLatest.length,
+                duration: adminAverage(deptDurations),
+                gain: adminAverage(deptLatest.map(adminImprovement))
+            });
+        });
+        deptRows.sort((a,b) => (b.reachRate ?? -1) - (a.reachRate ?? -1) || b.completions - a.completions || (a.duration ?? Infinity) - (b.duration ?? Infinity));
+        $('globalDeptRankingBody').innerHTML = deptRows.map((x,i) =>
+            `<tr><td>${i+1}</td><td>${escapeHtml(x.dept)}</td><td>${x.employees}</td><td>${x.reached}</td><td>${adminFmtPercent(x.reachRate)}</td><td>${x.completions}</td><td>${formatDuration(x.duration)}</td><td>${x.gain === null ? '—' : `${x.gain > 0 ? '+' : ''}${x.gain.toFixed(1)} نقطة`}</td></tr>`
+        ).join('') || '<tr><td colspan="8">لا توجد بيانات أقسام</td></tr>';
+
+        // Global video ranking: all programs, sorted by reach then completion count.
+        const videoRows = videos.map(video => {
+            const videoViews = views.filter(v => v.videoId === video.id);
+            const entrants = new Set(videoViews.map(v => String(v.empId || '')).filter(Boolean));
+            const videoLatest = latestResults.filter(r => r.videoId === video.id);
+            videoLatest.forEach(r => entrants.add(String(r.empId)));
+            const times = videoLatest.map(r => Number(r.elapsedSeconds)).filter(v => Number.isFinite(v) && v >= 0);
+            return {
+                title: video.title || video.titleEn || '—',
+                entrants: entrants.size,
+                reach: employeeCount ? entrants.size / employeeCount * 100 : null,
+                completions: videoLatest.length,
+                completionRate: entrants.size ? videoLatest.length / entrants.size * 100 : null,
+                duration: adminAverage(times)
+            };
+        }).sort((a,b) => (b.reach ?? -1) - (a.reach ?? -1) || b.completions - a.completions);
+
+        $('globalTopVideosBody').innerHTML = videoRows.map((x,i) =>
+            `<tr><td>${i+1}</td><td>${escapeHtml(x.title)}</td><td>${x.entrants}</td><td>${adminFmtPercent(x.reach)}</td><td>${x.completions}</td><td>${adminFmtPercent(x.completionRate)}</td><td>${formatDuration(x.duration)}</td></tr>`
+        ).join('') || '<tr><td colspan="7">لا توجد برامج تعليمية</td></tr>';
     }
 
     const ADMIN_DEPARTMENTS = [
