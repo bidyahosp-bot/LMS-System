@@ -467,6 +467,14 @@
             }
         }
 
+        .cert-layout-stage { position:relative; width:100%; max-width:900px; margin:12px auto; aspect-ratio:2000/1414; background:#f8fafc; border:1px solid var(--line); overflow:hidden; touch-action:none; }
+        .cert-layout-stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+        .cert-layout-marker { position:absolute; transform:translate(-50%,-50%); min-width:90px; max-width:75%; padding:3px 8px; border:1px dashed #2563eb; background:rgba(255,255,255,.72); color:#0e3a73; font-weight:700; text-align:center; cursor:move; user-select:none; white-space:nowrap; }
+        .cert-layout-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .cert-layout-controls label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+        .cert-layout-controls input,.cert-layout-controls select { width:100%; }
+        @media(max-width:600px){.cert-layout-controls{grid-template-columns:1fr 1fr;}}
+
         /* ============ Admin ============ */
         .stats-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 26px; }
         @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -1081,7 +1089,8 @@ CORRECT: 1"></textarea>
                     <input type="text" id="newVideoCertTitle" class="form-control" placeholder="عنوان الشهادة (مثال: شهادة إتمام دورة ...)">
                     <label class="field-label" style="color:var(--ink);">ارفع ملف الشهادة الجاهز (PDF أو صورة JPG/PNG):</label>
                     <input type="file" id="newVideoCertFile" class="form-control" accept="application/pdf,image/png,image/jpeg,image/webp" onchange="handleCertFileUpload(this, 'new')">
-                    <p id="newVideoCertFileStatus" class="muted" style="font-size:13px; margin:6px 0 0;">سيتم وضع اسم الموظف وتاريخ الإصدار تلقائياً في منتصف الشهادة وأسفلها.</p>
+                    <p id="newVideoCertFileStatus" class="muted" style="font-size:13px; margin:6px 0 0;">بعد رفع القالب، اضبط موضع الاسم والتاريخ وحجم الخط.</p>
+                    <button type="button" class="btn btn-outline btn-block" style="margin-top:10px" onclick="openCertificateLayoutEditor('new')">ضبط مواضع الاسم والتاريخ</button>
                     <input type="text" id="newVideoCertTemplate" class="form-control" placeholder="أو ضع رابط صورة القالب مباشرة (اتركه فارغاً لاستخدام القالب الافتراضي)" dir="ltr">
                 </div>
 
@@ -1135,6 +1144,32 @@ CORRECT: 1"></textarea>
     </main>
 </div>
 
+<!-- Certificate Layout Editor -->
+<div id="certLayoutModal" class="modal-overlay hidden" style="z-index:1200;">
+  <div class="modal-content" style="max-width:980px;">
+    <button class="modal-close" onclick="closeCertificateLayoutEditor()"><i class="fa-solid fa-xmark"></i></button>
+    <h2 class="modal-title">ضبط مواضع الاسم والتاريخ على الشهادة</h2>
+    <p class="muted" style="text-align:center">اسحب الاسم أو التاريخ مباشرة داخل معاينة الشهادة، أو استخدم إعدادات الموضع والحجم أدناه.</p>
+    <div class="cert-layout-stage" id="certLayoutStage">
+      <img id="certLayoutBg" alt="Certificate preview">
+      <div class="cert-layout-marker" id="certLayoutName">اسم المتدرب</div>
+      <div class="cert-layout-marker" id="certLayoutDate">24/12/2026</div>
+    </div>
+    <div class="cert-layout-controls">
+      <div><label>العنصر المحدد</label><select id="certLayoutTarget" class="form-control" onchange="syncCertificateLayoutControls()"><option value="name">اسم المتدرب</option><option value="date">تاريخ الإتمام</option></select></div>
+      <div><label>حجم الخط (px)</label><input id="certLayoutSize" class="form-control" type="number" min="8" max="100" value="30" oninput="updateCertificateLayoutFromControls()"></div>
+      <div><label>الموضع الأفقي X (%)</label><input id="certLayoutX" class="form-control" type="number" min="0" max="100" value="50" oninput="updateCertificateLayoutFromControls()"></div>
+      <div><label>الموضع الرأسي Y (%)</label><input id="certLayoutY" class="form-control" type="number" min="0" max="100" value="44" oninput="updateCertificateLayoutFromControls()"></div>
+      <div><label>لون الخط</label><input id="certLayoutColor" class="form-control" type="color" value="#0e3a73" oninput="updateCertificateLayoutFromControls()"></div>
+      <div><label>المحاذاة</label><select id="certLayoutAlign" class="form-control" onchange="updateCertificateLayoutFromControls()"><option value="center">وسط</option><option value="right">يمين</option><option value="left">يسار</option></select></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="resetCertificateLayout()">إعادة المواضع الافتراضية</button>
+      <button class="btn btn-success" onclick="saveCertificateLayoutEditor()"><i class="fa-solid fa-check"></i> اعتماد المواضع</button>
+    </div>
+  </div>
+</div>
+
 <!-- Survey Editor Modal -->
 <div id="surveyEditorModal" class="modal-overlay hidden">
     <div class="modal-content">
@@ -1182,7 +1217,8 @@ CORRECT: 1"></textarea>
                 <p id="seCertFileStatus" class="muted" style="font-size:13px; margin:6px 0;"></p>
                 <label style="font-weight:600;">أو رابط صورة قالب الشهادة</label>
                 <input type="text" id="seCertTemplate" class="form-control" dir="ltr" placeholder="certificate-template.png">
-                <p class="muted" style="font-size: 13px; margin-top:0;">يُكتب اسم الموظف وتاريخ الإصدار على القالب تلقائياً.</p>
+                <p class="muted" style="font-size: 13px; margin-top:0;">يُدرج اسم الموظف وتاريخ الإتمام تلقائياً وفق المواضع المحفوظة.</p>
+                <button type="button" class="btn btn-outline btn-block" style="margin:10px 0" onclick="openCertificateLayoutEditor('edit')">ضبط مواضع الاسم والتاريخ</button>
                 <button class="btn btn-danger super-admin-only" onclick="setEditorCert(false)"><i class="fa-solid fa-trash"></i> إزالة الشهادة</button>
             </div>
         </div>
@@ -1817,10 +1853,17 @@ CORRECT: 1"></textarea>
         if (Array.isArray(custom)) return upgradeList(custom, kind);
         return upgradeList(surveyDefaults[kind], kind);
     }
+    function defaultCertificateLayout() {
+        return { name: { x: 50, y: 43.5, size: 30, color: '#0e3a73', align: 'center' }, date: { x: 77, y: 91.8, size: 15, color: '#0e3a73', align: 'center' } };
+    }
+    function normalizeCertificateLayout(layout) {
+        const d = defaultCertificateLayout();
+        return { name: { ...d.name, ...((layout && layout.name) || {}) }, date: { ...d.date, ...((layout && layout.date) || {}) } };
+    }
     function getVideoCert(vid) {
-        if (vid.certificate === undefined) return { enabled: true, title: vid.title, template: DEFAULT_CERT_TEMPLATE };
+        if (vid.certificate === undefined) return { enabled: true, title: vid.title, template: DEFAULT_CERT_TEMPLATE, layout: defaultCertificateLayout() };
         if (!vid.certificate || vid.certificate.enabled === false) return null;
-        return { title: vid.certificate.title || vid.title, template: vid.certificate.template || DEFAULT_CERT_TEMPLATE, enabled: true };
+        return { title: vid.certificate.title || vid.title, template: vid.certificate.template || DEFAULT_CERT_TEMPLATE, layout: normalizeCertificateLayout(vid.certificate.layout), enabled: true };
     }
     function getPassPercent(vid) {
         const p = Number(vid && vid.passPercent);
@@ -2422,6 +2465,16 @@ CORRECT: 1"></textarea>
             : nameLength > 23 ? 'clamp(13px, 2vw, 28px)'
             : nameLength > 17 ? 'clamp(14px, 2.15vw, 30px)' : '';
         $('certDate').textContent = fmtDate(c.issuedAt);
+        const layout = normalizeCertificateLayout(c.layout);
+        ['name','date'].forEach(key => {
+            const el = key === 'name' ? $('certName') : $('certDate');
+            const cfg = layout[key];
+            el.style.left = 'auto'; el.style.right = 'auto'; el.style.top = cfg.y + '%'; el.style.bottom = 'auto';
+            el.style.width = key === 'name' ? '76%' : '30%';
+            el.style.left = cfg.x + '%'; el.style.transform = 'translate(-50%,-50%)';
+            el.style.fontSize = Math.max(8, Math.min(100, Number(cfg.size) || (key === 'name' ? 30 : 15))) + 'px';
+            el.style.color = cfg.color || '#0e3a73'; el.style.textAlign = cfg.align || 'center';
+        });
         $('certificateArea').classList.remove('hidden');
         if (shouldScroll) $('certificateArea').scrollIntoView({ behavior: 'smooth' });
     };
@@ -2744,6 +2797,7 @@ CORRECT: 1"></textarea>
     };
 
     let newVideoCertOn = false;
+    let newVideoCertLayout = defaultCertificateLayout();
     window.toggleNewVideoCert = function (force) {
         newVideoCertOn = typeof force === 'boolean' ? force : !newVideoCertOn;
         $('newVideoCertBox').classList.toggle('hidden', !newVideoCertOn);
@@ -2780,7 +2834,8 @@ CORRECT: 1"></textarea>
                 certificate: newVideoCertOn ? {
                     enabled: true,
                     title: $('newVideoCertTitle').value.trim() || title,
-                    template: $('newVideoCertTemplate').value.trim() || DEFAULT_CERT_TEMPLATE
+                    template: $('newVideoCertTemplate').value.trim() || DEFAULT_CERT_TEMPLATE,
+                    layout: normalizeCertificateLayout(newVideoCertLayout)
                 } : null,
                 createdAt: new Date().toISOString()
             });
@@ -2789,6 +2844,7 @@ CORRECT: 1"></textarea>
             $('newVideoCertFileStatus').textContent = "سيتم وضع اسم الموظف وتاريخ الإصدار تلقائياً في منتصف الشهادة وأسفلها.";
             $('newVideoCertFileStatus').style.color = "var(--muted)";
             newTopicBuilder = { pre: [], post: [] };
+            newVideoCertLayout = defaultCertificateLayout();
             renderNewTopicQuestions('pre');
             renderNewTopicQuestions('post');
             toggleNewVideoCert(false);
@@ -2844,7 +2900,7 @@ CORRECT: 1"></textarea>
             preEnabled: vid.preEnabled !== false,
             postEnabled: vid.postEnabled !== false,
             passPercent: getPassPercent(vid),
-            cert: cert ? { title: cert.title, template: cert.template } : null
+            cert: cert ? { title: cert.title, template: cert.template, layout: normalizeCertificateLayout(cert.layout) } : null
         };
         $('surveyEditorTitle').textContent = 'تعديل الاستبيان: ' + vid.title;
         $('sePreEnabled').checked = editor.preEnabled;
@@ -2947,12 +3003,76 @@ CORRECT: 1"></textarea>
         } finally { input.value = ''; }
     };
 
+    let certLayoutTargetMode = 'edit';
+    let certLayoutDraft = null;
+    let certLayoutDrag = null;
+    window.openCertificateLayoutEditor = function(mode) {
+        certLayoutTargetMode = mode;
+        if (mode === 'edit') {
+            if (!editor || !editor.cert) return alert('أضيفي قالب الشهادة أولاً.');
+            certLayoutDraft = normalizeCertificateLayout(editor.cert.layout);
+            $('certLayoutBg').src = editor.cert.template || DEFAULT_CERT_TEMPLATE;
+        } else {
+            const src = $('newVideoCertTemplate').value.trim();
+            if (!newVideoCertOn || !src) return alert('ارفعي قالب الشهادة أولاً أو أدخلي رابط صورة القالب.');
+            certLayoutDraft = normalizeCertificateLayout(newVideoCertLayout);
+            $('certLayoutBg').src = src;
+        }
+        paintCertificateLayoutPreview();
+        $('certLayoutModal').classList.remove('hidden');
+    };
+    window.closeCertificateLayoutEditor = function(){ $('certLayoutModal').classList.add('hidden'); certLayoutDrag = null; };
+    function paintCertificateLayoutPreview(){
+        ['name','date'].forEach(key=>{
+            const el = $('certLayout'+(key==='name'?'Name':'Date'));
+            const cfg = certLayoutDraft[key];
+            el.style.left = cfg.x+'%'; el.style.top = cfg.y+'%'; el.style.fontSize = cfg.size+'px'; el.style.color = cfg.color; el.style.textAlign = cfg.align;
+        });
+        syncCertificateLayoutControls();
+    }
+    window.syncCertificateLayoutControls = function(){
+        if(!certLayoutDraft) return;
+        const key=$('certLayoutTarget').value, c=certLayoutDraft[key];
+        $('certLayoutX').value=Math.round(c.x*10)/10; $('certLayoutY').value=Math.round(c.y*10)/10;
+        $('certLayoutSize').value=c.size; $('certLayoutColor').value=c.color; $('certLayoutAlign').value=c.align;
+    };
+    window.updateCertificateLayoutFromControls = function(){
+        if(!certLayoutDraft) return;
+        const key=$('certLayoutTarget').value, c=certLayoutDraft[key];
+        c.x=Math.max(0,Math.min(100,Number($('certLayoutX').value)||0));
+        c.y=Math.max(0,Math.min(100,Number($('certLayoutY').value)||0));
+        c.size=Math.max(8,Math.min(100,Number($('certLayoutSize').value)||8));
+        c.color=$('certLayoutColor').value; c.align=$('certLayoutAlign').value;
+        paintCertificateLayoutPreview();
+    };
+    window.resetCertificateLayout = function(){ certLayoutDraft=defaultCertificateLayout(); paintCertificateLayoutPreview(); };
+    window.saveCertificateLayoutEditor = function(){
+        if(certLayoutTargetMode==='edit' && editor && editor.cert) editor.cert.layout=normalizeCertificateLayout(certLayoutDraft);
+        else newVideoCertLayout=normalizeCertificateLayout(certLayoutDraft);
+        closeCertificateLayoutEditor(); toast('تم اعتماد مواضع الاسم والتاريخ. اضغطي حفظ التعديلات لحفظها نهائياً.','success');
+    };
+    ['certLayoutName','certLayoutDate'].forEach(id=>{
+        const el=document.getElementById(id);
+        el.addEventListener('pointerdown',ev=>{ certLayoutDrag=id; $('certLayoutTarget').value=id.endsWith('Name')?'name':'date'; syncCertificateLayoutControls(); el.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+        el.addEventListener('pointermove',ev=>{
+            if(certLayoutDrag!==id) return;
+            const rect=$('certLayoutStage').getBoundingClientRect();
+            const key=id.endsWith('Name')?'name':'date';
+            certLayoutDraft[key].x=Math.max(0,Math.min(100,(ev.clientX-rect.left)/rect.width*100));
+            certLayoutDraft[key].y=Math.max(0,Math.min(100,(ev.clientY-rect.top)/rect.height*100));
+            paintCertificateLayoutPreview();
+        });
+        el.addEventListener('pointerup',()=>{certLayoutDrag=null;});
+        el.addEventListener('pointercancel',()=>{certLayoutDrag=null;});
+    });
+
     function renderEditorCert() {
         const has = !!editor.cert;
         $('seCertNoForm').classList.toggle('hidden', has);
         $('seCertForm').classList.toggle('hidden', !has);
         $('seCertTitle').value = has ? (editor.cert.title || '') : '';
         $('seCertTemplate').value = has ? (editor.cert.template || '') : '';
+        if (has) editor.cert.layout = normalizeCertificateLayout(editor.cert.layout);
         $('seCertFile').value = '';
         $('seCertFileStatus').textContent = has && editor.cert.template && editor.cert.template.startsWith('data:')
             ? "يوجد قالب شهادة مرفوع حالياً (يمكنك رفع ملف جديد لاستبداله)."
@@ -2961,7 +3081,7 @@ CORRECT: 1"></textarea>
     window.setEditorCert = function (on) {
         if (!on && adminRole !== 'super') return alert("إزالة الشهادة متاحة للمدير الأعلى فقط.");
         const vid = adminVideos.find(v => v.id === editor.target);
-        editor.cert = on ? { title: vid ? vid.title : '', template: DEFAULT_CERT_TEMPLATE } : null;
+        editor.cert = on ? { title: vid ? vid.title : '', template: DEFAULT_CERT_TEMPLATE, layout: defaultCertificateLayout() } : null;
         renderEditorCert();
     };
 
@@ -3105,7 +3225,7 @@ CORRECT: 1"></textarea>
                 preEnabled: editor.preEnabled,
                 postEnabled: editor.postEnabled,
                 passPercent: editor.passPercent,
-                certificate: editor.cert ? { enabled: true, title: editor.cert.title, template: editor.cert.template || DEFAULT_CERT_TEMPLATE } : null
+                certificate: editor.cert ? { enabled: true, title: editor.cert.title, template: editor.cert.template || DEFAULT_CERT_TEMPLATE, layout: normalizeCertificateLayout(editor.cert.layout) } : null
             });
             toast("تم حفظ التعديلات بنجاح", 'success');
             closeSurveyEditor();
