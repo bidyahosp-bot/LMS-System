@@ -902,12 +902,6 @@
                     <div class="glass-card panel"><h3>مقارنة نتائج البرامج</h3><div class="analytics-chart-wrap"><canvas id="programScoresChart" role="img" aria-label="مقارنة نتائج البرامج"></canvas></div></div>
                     <div class="glass-card panel"><h3>مستوى التحسن حسب البرنامج</h3><div class="analytics-chart-wrap"><canvas id="programImprovementChart" role="img" aria-label="مستوى التحسن حسب البرنامج"></canvas></div></div>
                 </div>
-                <div class="glass-card panel" style="margin-top:16px;">
-                    <h3><i class="fa-solid fa-map-location-dot"></i> التوزيع الجغرافي للمؤسسات الصحية</h3>
-                    <p class="muted">تظهر الخريطة موقع المؤسسة المختارة، ويمكن فتحها في خرائط Google للحصول على الاتجاهات.</p>
-                    <iframe id="statsInstitutionMap" title="خريطة المؤسسة الصحية" src="https://maps.google.com/maps?q=North%20Al%20Sharqiyah%20Oman&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:340px;border:0;border-radius:14px;background:var(--raised);"></iframe>
-                    <a id="statsInstitutionMapLink" href="https://www.google.com/maps/search/?api=1&query=North%20Al%20Sharqiyah%20Oman" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="display:inline-flex;margin-top:10px;">فتح الخريطة في Google Maps</a>
-                </div>
                 <div class="table-responsive">
                     <table>
                         <thead><tr><th>م</th><th>الموظف الأعلى أداءً</th><th>القسم</th><th>المؤسسة</th><th>البرامج المكتملة</th><th>متوسط البعدي</th><th>متوسط التحسن</th></tr></thead>
@@ -971,6 +965,30 @@
                         </tr></thead>
                         <tbody id="perVideoStatsBody"></tbody>
                     </table>
+                </div>
+            </div>
+            <div class="glass-card panel" id="programAnalyticsDetailPanel">
+                <h3><i class="fa-solid fa-chart-column"></i> تفاصيل إحصائيات البرنامج التعليمي</h3>
+                <p class="muted">اختاري برنامجاً لعرض عدد الداخلين وعدد من أكملوا الاختبار ومتوسط القبلي والبعدي ونسبة التحسن، مع تفصيل حسب الموظف والقسم والمؤسسة.</p>
+                <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0;">
+                    <label style="display:block;flex:1;min-width:240px;max-width:520px;">البرنامج التعليمي
+                        <select id="programAnalyticsSelect" class="form-control" onchange="renderSelectedProgramAnalytics()"><option value="">اختاري البرنامج</option></select>
+                    </label>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="exportSelectedProgramCsv()"><i class="fa-solid fa-file-csv"></i> تصدير تقييمات هذا البرنامج</button>
+                </div>
+                <div id="programAnalyticsPrompt" class="notice"><i class="fa-solid fa-circle-info"></i><div>اختاري برنامجاً من القائمة لعرض إحصائياته التفصيلية.</div></div>
+                <div id="programAnalyticsContent" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-eye"></i></span><div><h3 id="paEntrants">0</h3><p>الموظفون الداخلون</p></div></div>
+                        <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-clipboard-check"></i></span><div><h3 id="paTested">0</h3><p>أكملوا التقييم البعدي</p></div></div>
+                        <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-book-open"></i></span><div><h3 id="paPre">—</h3><p>متوسط التقييم القبلي</p></div></div>
+                        <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-graduation-cap"></i></span><div><h3 id="paPost">—</h3><p>متوسط التقييم البعدي</p></div></div>
+                        <div class="stat-card"><span class="s-ico"><i class="fa-solid fa-arrow-trend-up"></i></span><div><h3 id="paGain">—</h3><p>نسبة التحسن (نقطة مئوية)</p></div></div>
+                    </div>
+                    <h4>حسب المؤسسة الصحية</h4><div class="table-responsive"><table><thead><tr><th>المؤسسة</th><th>الموظفون</th><th>الداخلون</th><th>أكملوا التقييم</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>التحسن</th></tr></thead><tbody id="paInstitutionBody"></tbody></table></div>
+                    <h4 style="margin-top:20px;">حسب القسم</h4><div class="table-responsive"><table><thead><tr><th>القسم</th><th>الموظفون</th><th>الداخلون</th><th>أكملوا التقييم</th><th>متوسط القبلي</th><th>متوسط البعدي</th><th>التحسن</th></tr></thead><tbody id="paDepartmentBody"></tbody></table></div>
+                    <h4 style="margin-top:20px;">تفاصيل الموظفين</h4>
+                    <div class="table-responsive"><table><thead><tr><th>الرقم الوظيفي</th><th>اسم الموظف</th><th>المؤسسة</th><th>القسم</th><th>القبلي</th><th>البعدي</th><th>التحسن</th><th>عدد المحاولات</th><th>الحالة</th></tr></thead><tbody id="paEmployeeBody"></tbody></table></div>
                 </div>
             </div>
             <div class="glass-card panel">
@@ -1043,6 +1061,27 @@
                 <div class="se-grid">
                     <input type="text" id="newVideoUrlEn1" class="form-control" placeholder="رابط الفيديو الإنجليزي (1) - YouTube أو Google Drive" dir="ltr">
                     <input type="text" id="newVideoUrlEn2" class="form-control" placeholder="رابط الفيديو الإنجليزي (2) - اختياري" dir="ltr">
+                </div>
+
+                <div class="glass-card" style="padding:14px;margin:14px 0;border:1px solid var(--line);">
+                    <h4 style="margin:0 0 8px;color:var(--accent);"><i class="fa-solid fa-users-viewfinder"></i> نطاق إتاحة البرنامج</h4>
+                    <div class="se-grid">
+                        <label>الفئة المستهدفة
+                            <select id="newVideoAudience" class="form-control" onchange="toggleNewVideoDepartment()">
+                                <option value="all">عام — متاح لجميع الموظفين</option>
+                                <option value="department">مخصص لقسم محدد</option>
+                            </select>
+                        </label>
+                        <label id="newVideoDepartmentWrap" class="hidden">القسم المسموح له بالدخول
+                            <select id="newVideoDepartment" class="form-control">
+                                <option value="الأطباء">الأطباء</option><option value="التمريض">التمريض</option><option value="التضميد">التضميد</option>
+                                <option value="المختبرات">المختبرات</option><option value="الأشعة">الأشعة</option><option value="الصيادلة">الصيادلة</option>
+                                <option value="الأسنان">الأسنان</option><option value="التثقيف والتغذية">التثقيف والتغذية</option>
+                                <option value="العلاج الطبيعي">العلاج الطبيعي</option><option value="التعقيم CSSD">التعقيم CSSD</option><option value="السجلات الطبية">السجلات الطبية</option><option value="الإدارة">الإدارة</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="muted" style="margin:6px 0 0;font-size:12px;">الموظفون خارج القسم المستهدف لن يظهر لهم البرنامج ولن يتمكنوا من فتحه من واجهة الموظف.</p>
                 </div>
 
                 <div class="option-row">
@@ -2016,20 +2055,31 @@ CORRECT: 1"></textarea>
         checkCertificateEligibility(true);
     }
 
+    function canEmployeeAccessVideo(vid) {
+        if (!vid || !currentEmployee) return false;
+        if (vid.audience === 'department') return !!vid.targetDepartment && String(currentEmployee.dept || '').trim() === String(vid.targetDepartment).trim();
+        return true;
+    }
+    window.toggleNewVideoDepartment = function () {
+        const restricted = $('newVideoAudience') && $('newVideoAudience').value === 'department';
+        if ($('newVideoDepartmentWrap')) $('newVideoDepartmentWrap').classList.toggle('hidden', !restricted);
+    };
+
     function renderEmployeeDashboard() {
         $('empGreeting').textContent = t('greeting', { name: (currentEmployee.name || '').split(' ')[0] });
-        const passedCount = allVideos.filter(videoPassed).length;
-        $('statPassed').textContent = `${passedCount}/${allVideos.length}`;
-        $('statCerts').textContent = getEarnedCertificates().length;
-        $('statProgress').textContent = (allVideos.length ? Math.round(passedCount / allVideos.length * 100) : 0) + '%';
+        const visibleVideos = allVideos.filter(canEmployeeAccessVideo);
+        const passedCount = visibleVideos.filter(videoPassed).length;
+        $('statPassed').textContent = `${passedCount}/${visibleVideos.length}`;
+        $('statCerts').textContent = getEarnedCertificates().filter(c => visibleVideos.some(v => v.id === c.videoId)).length;
+        $('statProgress').textContent = (visibleVideos.length ? Math.round(passedCount / visibleVideos.length * 100) : 0) + '%';
 
         const grid = $('videosGrid');
-        if (allVideos.length === 0) {
+        if (visibleVideos.length === 0) {
             grid.innerHTML = `<div class="glass-card empty-state" style="grid-column:1/-1;"><div class="ico"><i class="fa-solid fa-photo-film"></i></div><h3>${t('noVideos')}</h3><p>${t('noVideosSub')}</p></div>`;
             return;
         }
         const arrow = currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
-        grid.innerHTML = allVideos.map((vid, i) => {
+        grid.innerHTML = visibleVideos.map((vid, i) => {
             const results = videoResults(vid);
             const passed = videoPassed(vid);
             const state = passed ? 'passed' : (results.length ? 'retry' : 'new');
@@ -2165,6 +2215,7 @@ CORRECT: 1"></textarea>
     window.openVideo = function (videoId) {
         currentVideo = allVideos.find(v => v.id === videoId);
         if (!currentVideo) return;
+        if (!canEmployeeAccessVideo(currentVideo)) { toast('هذا البرنامج مخصص لقسم آخر ولا تملك صلاحية الدخول إليه.', 'error'); return; }
         trackVideoEntry(videoId);
         const preList = getVideoQuiz(currentVideo, 'pre');
         const postList = getVideoQuiz(currentVideo, 'post');
@@ -2853,6 +2904,8 @@ CORRECT: 1"></textarea>
                 preEnabled: $('newVideoPre').checked,
                 postEnabled: $('newVideoPost').checked,
                 passPercent: clampPass($('newVideoPass').value),
+                audience: $('newVideoAudience').value === 'department' ? 'department' : 'all',
+                targetDepartment: $('newVideoAudience').value === 'department' ? $('newVideoDepartment').value : '',
                 preQuiz: clone(newTopicBuilder.pre),
                 postQuiz: clone(newTopicBuilder.post),
                 certificate: newVideoCertOn ? {
@@ -3288,6 +3341,8 @@ CORRECT: 1"></textarea>
         $('totalCompletions').textContent = allResults.filter(adminPassed).length;
         renderAdminStatsTable();
         renderPerVideoStats();
+        populateProgramAnalyticsSelect();
+        renderSelectedProgramAnalytics();
         renderGlobalPerformance();
     }
 
@@ -3322,7 +3377,8 @@ CORRECT: 1"></textarea>
             const completed = latest.length;
             const passed = latest.filter(adminPassed).length;
             const passRate = completed ? (passed / completed) * 100 : null;
-            const reachRate = registeredCount ? (entrants.size / registeredCount) * 100 : null;
+            const eligibleCount = video.audience === 'department' ? allAdminEmployees.filter(e => e.dept === video.targetDepartment).length : registeredCount;
+            const reachRate = eligibleCount ? (entrants.size / eligibleCount) * 100 : null;
             const completionRate = entrants.size ? (completed / entrants.size) * 100 : null;
             const preAvg = adminAverage(latest.map(r => adminScorePercent(r.preScore, r.preTotal)));
             const postAvg = adminAverage(latest.map(r => adminScorePercent(r.score, r.total)));
@@ -3330,7 +3386,7 @@ CORRECT: 1"></textarea>
             const improvementLabel = improvement === null ? '—' : `${improvement > 0 ? '+' : ''}${improvement.toFixed(1)} نقطة`;
             const improvementColor = improvement === null ? 'var(--muted)' : improvement >= 0 ? 'var(--success)' : 'var(--danger)';
 
-            return `<tr>
+            return `<tr onclick="selectProgramAnalytics('${video.id}')" style="cursor:pointer;" title="اضغطي لعرض التفاصيل">
                 <td>${index + 1}</td>
                 <td style="font-weight:700;min-width:180px;">${escapeHtml(video.title || video.titleEn || '—')}</td>
                 <td>${getPassPercent(video)}%</td>
@@ -3346,6 +3402,70 @@ CORRECT: 1"></textarea>
         });
 
         body.innerHTML = rows.join('') || '<tr><td colspan="11" style="text-align:center;">لا توجد برامج تعليمية مسجلة</td></tr>';
+    }
+
+    function selectProgramAnalytics(videoId) {
+        const select = $('programAnalyticsSelect'); if (!select) return;
+        select.value = videoId; renderSelectedProgramAnalytics();
+        $('programAnalyticsDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    function latestResultsForVideo(videoId) {
+        const rows = allResults.filter(r => r.videoId === videoId && r.empId);
+        const byEmployee = new Map();
+        rows.forEach(r => { const key=String(r.empId); const old=byEmployee.get(key); if(!old || String(r.timestamp||'')>String(old.timestamp||'')) byEmployee.set(key,r); });
+        return [...byEmployee.values()];
+    }
+    function renderSelectedProgramAnalytics() {
+        const id = $('programAnalyticsSelect')?.value;
+        const video = (adminVideos || allVideos || []).find(v => v.id === id);
+        const prompt=$('programAnalyticsPrompt'), content=$('programAnalyticsContent');
+        if (!video) { prompt?.classList.remove('hidden'); content?.classList.add('hidden'); return; }
+        prompt?.classList.add('hidden'); content?.classList.remove('hidden');
+        const videoViews = allAdminVideoViews.filter(v=>v.videoId===id);
+        const entrantIds = new Set(videoViews.map(v=>String(v.empId||'')).filter(Boolean));
+        const latest = latestResultsForVideo(id); latest.forEach(r=>entrantIds.add(String(r.empId)));
+        const completed=latest.length;
+        const preAvg=adminAverage(latest.map(r=>adminScorePercent(r.preScore,r.preTotal)));
+        const postAvg=adminAverage(latest.map(r=>adminScorePercent(r.score,r.total)));
+        const gain=adminAverage(latest.map(adminImprovement));
+        $('paEntrants').textContent=entrantIds.size; $('paTested').textContent=completed;
+        $('paPre').textContent=adminFmtPercent(preAvg); $('paPost').textContent=adminFmtPercent(postAvg);
+        $('paGain').textContent=gain===null?'—':`${gain>0?'+':''}${gain.toFixed(1)} نقطة`;
+        const scopedEmployees=allAdminEmployees.filter(e=>video.audience!=='department'||e.dept===video.targetDepartment);
+        const buildGroup=(field,names)=>names.map(name=>{
+            const emps=scopedEmployees.filter(e=>e[field]===name); const ids=new Set(emps.map(e=>String(e.id)));
+            const entrants=new Set([...entrantIds].filter(id=>ids.has(id)));
+            const rr=latest.filter(r=>field==='institution'?r.institution===name:r.dept===name);
+            return `<tr><td>${escapeHtml(name)}</td><td>${emps.length}</td><td>${entrants.size}</td><td>${rr.length}</td><td>${adminFmtPercent(adminAverage(rr.map(r=>adminScorePercent(r.preScore,r.preTotal))))}</td><td>${adminFmtPercent(adminAverage(rr.map(r=>adminScorePercent(r.score,r.total))))}</td><td>${adminFmtPercent(adminAverage(rr.map(adminImprovement)))}</td></tr>`;
+        }).join('')||'<tr><td colspan="7">لا توجد بيانات</td></tr>';
+        $('paInstitutionBody').innerHTML=buildGroup('institution',ADMIN_INSTITUTIONS);
+        $('paDepartmentBody').innerHTML=buildGroup('dept',ADMIN_DEPARTMENTS);
+        const attemptCounts=new Map(); allResults.filter(r=>r.videoId===id).forEach(r=>attemptCounts.set(String(r.empId),(attemptCounts.get(String(r.empId))||0)+1));
+        const latestById=new Map(latest.map(r=>[String(r.empId),r]));
+        const employeeRows=[...entrantIds].map(empId=>{
+            const employee=scopedEmployees.find(e=>String(e.id)===String(empId));
+            const r=latestById.get(String(empId));
+            return {empId,employee,r};
+        }).sort((a,b)=>String(a.employee?.name||a.r?.empName||a.empId).localeCompare(String(b.employee?.name||b.r?.empName||b.empId),'ar'));
+        $('paEmployeeBody').innerHTML=employeeRows.map(({empId,employee,r})=>{const g=r?adminImprovement(r):null;return `<tr><td>${escapeHtml(empId||'—')}</td><td>${escapeHtml(employee?.name||r?.empName||'—')}</td><td>${escapeHtml(employee?.institution||r?.institution||'—')}</td><td>${escapeHtml(employee?.dept||r?.dept||'—')}</td><td>${r?adminFmtPercent(adminScorePercent(r.preScore,r.preTotal)):'—'}</td><td>${r?adminFmtPercent(adminScorePercent(r.score,r.total)):'—'}</td><td>${adminFmtPercent(g)}</td><td>${attemptCounts.get(String(empId))||0}</td><td>${r? (adminPassed(r)?'اجتاز':'أكمل التقييم'):'دخل البرنامج ولم يختبر'}</td></tr>`;}).join('')||'<tr><td colspan="9">لم يدخل أي موظف إلى هذا البرنامج بعد</td></tr>';
+    }
+    window.exportSelectedProgramCsv = function () {
+        const id=$('programAnalyticsSelect')?.value; if(!id) return alert('اختاري البرنامج أولاً.');
+        const video=(adminVideos||allVideos||[]).find(v=>v.id===id);
+        const rows=allResults.filter(r=>r.videoId===id).sort((a,b)=>String(a.timestamp||'').localeCompare(String(b.timestamp||'')));
+        if(!rows.length) return alert('لا توجد تقييمات محفوظة لهذا البرنامج بعد.');
+        const headers=['Employee Number','Employee Name','Institution','Department','Program','Pre Score','Pre Total','Pre %','Post Score','Post Total','Post %','Learning Gain (percentage points)','Attempt','Passed','Assessment Date'];
+        const data=rows.map(r=>[r.empId,r.empName,r.institution,r.dept,video?.title||r.videoTitle,r.preScore,r.preTotal,adminScorePercent(r.preScore,r.preTotal),r.score,r.total,adminScorePercent(r.score,r.total),adminImprovement(r),r.attempt,adminPassed(r)?'Yes':'No',r.timestamp]);
+        const csv='\uFEFF'+[headers,...data].map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+        const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
+        a.href=url; a.download=`LMS_Program_${id}_Assessments.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    };
+
+    function populateProgramAnalyticsSelect() {
+        const select=$('programAnalyticsSelect'); if(!select)return; const old=select.value;
+        const videos=(adminVideos&&adminVideos.length?adminVideos:allVideos)||[];
+        select.innerHTML='<option value="">اختاري البرنامج</option>'+videos.map(v=>`<option value="${v.id}">${escapeHtml(v.title||v.titleEn||'برنامج')}</option>`).join('');
+        if(videos.some(v=>v.id===old))select.value=old;
     }
 
     function formatDuration(seconds) {
@@ -3438,7 +3558,7 @@ CORRECT: 1"></textarea>
             return {
                 title: video.title || video.titleEn || '—',
                 entrants: entrants.size,
-                reach: employeeCount ? entrants.size / employeeCount * 100 : null,
+                reach: (video.audience === 'department' ? employees.filter(e=>e.dept===video.targetDepartment).length : employeeCount) ? entrants.size / (video.audience === 'department' ? employees.filter(e=>e.dept===video.targetDepartment).length : employeeCount) * 100 : null,
                 completions: videoLatest.length,
                 completionRate: entrants.size ? videoLatest.length / entrants.size * 100 : null,
                 duration: adminAverage(times)
@@ -3531,7 +3651,6 @@ CORRECT: 1"></textarea>
         const filterDept = $('deptFilter').value;
         const tbody = $('adminStatsList');
         const ready = !!filterInst && filterInst !== 'all' && !!filterDept && filterDept !== 'all';
-        updateStatsMap(filterInst);
         $('adminStatsPrompt').classList.toggle('hidden', ready);
         $('adminStatsTableWrap').classList.toggle('hidden', !ready);
         if (!ready) { tbody.innerHTML = ''; return; }
@@ -3572,14 +3691,6 @@ CORRECT: 1"></textarea>
         tbody.innerHTML = htmlRows.join('') || '<tr><td colspan="12" style="text-align:center;">لا توجد نتائج محفوظة لهذه المؤسسة والقسم</td></tr>';
         if ($('registeredEmpCount')) $('registeredEmpCount').textContent = filteredEmployees.length;
     };
-
-    function updateStatsMap(institution) {
-        const label = institution && institution !== 'all' ? (INSTITUTIONS_MAP[institution]?.en || institution) : 'North Al Sharqiyah Oman';
-        const query = encodeURIComponent(label + ', Oman');
-        const frame = $('statsInstitutionMap'), link = $('statsInstitutionMapLink');
-        if (frame) frame.src = `https://maps.google.com/maps?q=${query}&output=embed`;
-        if (link) link.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
-    }
 
     window.exportFilteredStatsCsv = function () {
         const institution = $('instFilter').value, department = $('deptFilter').value;
